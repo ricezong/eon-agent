@@ -1,0 +1,7 @@
+.venv/
+runs/
+__pycache__/
+*.pyc
+.env.local
+# 评测附件压缩包需要入库（全局 gitignore 忽略了 *.zip）
+!assets/*.zip

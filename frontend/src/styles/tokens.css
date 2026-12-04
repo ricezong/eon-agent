@@ -1,0 +1,80 @@
+/* 明暗双主题设计令牌：中性黑白灰；状态色只用于错误、成功、警告。 */
+:root {
+  /* 字体：系统字体栈，中文优先思源黑体，缺失时回退平台默认。 */
+  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-display: "Noto Sans SC", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+
+  /* 中性层：全部为不透明实底 */
+  --bg: #f5f5f5;
+  --bg-sidebar: #ececec;
+  --panel: #ffffff;
+  --panel-2: #efefef;
+  --surface-solid: #ffffff;
+  --border: rgba(17, 17, 17, 0.12);
+  --border-strong: rgba(17, 17, 17, 0.24);
+  --hover: rgba(17, 17, 17, 0.06);
+  --fg: #111111;
+  --muted: #666666;
+
+  /* 中性强调 */
+  --accent: var(--fg);
+  --accent-soft: var(--hover);
+
+  /* 状态色 */
+  --danger: #dc2626;
+  --danger-btn: #b91c1c;
+  --danger-soft: rgba(220, 38, 38, 0.08);
+  --success: #059669;
+  --warning: #b45309;
+
+  --code-bg: rgba(17, 17, 17, 0.045);
+  --shadow: 0 24px 60px rgba(17, 17, 17, 0.14);
+  --shadow-sm: 0 8px 24px rgba(17, 17, 17, 0.08);
+  --composer-shadow: 0 24px 60px rgba(17, 17, 17, 0.12);
+  --radius: 18px;
+  --radius-sm: 12px;
+
+  /* 中性网格 */
+  --grid-line: rgba(17, 17, 17, 0.032);
+
+  --left-w: 276px;
+  --right-w: 320px;
+  --main-gutter: 24px;
+  --content-inset: 0px;
+  color-scheme: light;
+}
+
+html.dark {
+  --bg: #0a0a0a;
+  --bg-sidebar: #101010;
+  --panel: #161616;
+  --panel-2: #1f1f1f;
+  --surface-solid: #141414;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --hover: rgba(255, 255, 255, 0.08);
+  --fg: #f2f2f2;
+  --muted: #9a9a9a;
+
+  --accent: var(--fg);
+  --accent-soft: var(--hover);
+
+  --danger: #fb7185;
+  --danger-btn: #b91c1c;
+  --danger-soft: rgba(251, 113, 133, 0.12);
+  --success: #34d399;
+  --warning: #fbbf24;
+
+  --code-bg: #101010;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --composer-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+
+  --grid-line: rgba(255, 255, 255, 0.028);
+  color-scheme: dark;
+}
+
+@media (max-width: 640px) {
+  :root { --main-gutter: 16px; }
+}

@@ -1,0 +1,44 @@
+server:
+  port: 0
+
+agent:
+  engine:
+    loop:
+      max-turns: 12
+      tool-timeout: 5s
+      repeated-tool-call-threshold: 5
+    budget:
+      max-context-tokens: 18000
+      output-reserve-tokens: 1200
+      safety-ratio: 0.05
+    spill:
+      spill-threshold-chars: 1200
+      spill-keep-chars: 800
+    session:
+      session-idle-ttl: 30m
+
+eon:
+  identity:
+    base_url: http://127.0.0.1:1
+  llm:
+    base_url: http://127.0.0.1:1/v1
+    api_key: test-llm-key
+    model: test-model
+    temperature: 0.0
+    timeout_seconds: 5
+    connect_timeout_seconds: 1
+    max_output_tokens: 1200
+  web_search:
+    default_source: tavily
+    tavily:
+      api_key: test-tavily-key
+    baidu:
+      api_key: test-search-key
+  agent:
+    timezone: UTC
+  pool:
+    max_concurrent_turns: 4
+  storage:
+    base_dir: ./target/test-data/sessions
+    db_path: ./target/test-data/sessions/eon.db
+    memory_dir: ./target/test-data/memories

@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+*.iml
+**/target
+home
+config
+*.log
+docs
+deploy/.env
+deploy/*.local
+deploy/backups

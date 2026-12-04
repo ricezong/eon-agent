@@ -1,0 +1,155 @@
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: eon-agent
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  jackson:
+    default-property-inclusion: non_null
+    property-naming-strategy: SNAKE_CASE
+  mvc:
+    problemdetails:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 52MB
+
+logging:
+  level:
+    cn.kong.eon: INFO
+    org.springframework: WARN
+
+agent:
+  engine:
+    loop:
+      max-turns: 50
+      tool-parallelism: 4
+      fast-tool-parallelism: 8
+      tool-timeout: 30s
+      repeated-tool-call-threshold: 5
+    budget:
+      max-context-tokens: 400000
+      output-reserve-tokens: 12000
+      safety-ratio: 0.05
+    window:
+      tail-guard-blocks: 12
+      thinking-replay-turns: 2
+    spill:
+      spill-threshold-chars: 64000
+      spill-keep-chars: 8000
+    compaction:
+      summarize-max-input-chars: 200000
+      summarize-max-output-chars: 15000
+      compaction-max-failures: 3
+      min-prunable-threshold-tokens: 8000
+      micro-protection-threshold-tokens: 40000
+    session:
+      session-idle-ttl: 30m
+      session-cache-max-size: 100
+
+eon:
+  # 运维后管：管理员 sub 白名单（逗号分隔），为空时 /api/v1/admin/** 一律 403
+  admin:
+    subs: ${EON_ADMIN_SUBS:}
+  identity:
+    base_url: ${EON_SCAN_BASE_URL:https://scan.kong.gz.cn}
+    timeout_seconds: 5
+    connect_timeout_seconds: 2
+    cache_max_size: 10000
+
+  llm:
+    base_url: ${EON_LLM_BASE_URL:https://token-plan-cn.xiaomimimo.com/v1}
+    api_key: ${EON_LLM_API_KEY:}
+    model: ${EON_LLM_MODEL:mimo-v2.6-flash}
+    temperature: 0.7
+    timeout_seconds: 300
+    connect_timeout_seconds: 10
+    max_output_tokens: 12000
+
+  web_search:
+    default_source: tavily
+    top_k: 10
+    timeout_seconds: 20
+    tavily:
+      api_key: ${EON_TAVILY_API_KEY:}
+      base_url: ${EON_TAVILY_BASE_URL:https://api.tavily.com}
+    baidu:
+      api_key: ${EON_QIANFAN_API_KEY:}
+      base_url: ${EON_BAIDU_BASE_URL:https://qianfan.baidubce.com}
+      search_source: baidu_search_v2
+
+  agent:
+    timezone: Asia/Shanghai
+
+  context:
+    system_prompt_path: prompts/system_prompt.md
+
+  budget:
+    max_tokens: 2000000
+
+  pool:
+    max_concurrent_turns: 8
+
+  interaction:
+    timeout_seconds: 600
+
+  sse:
+    heartbeat_seconds: 15
+    replay_buffer_frames: 2000
+    emitter_timeout_minutes: 60
+    disconnect_grace_seconds: 60
+    cancel_on_disconnect: true
+
+  storage:
+    base_dir: ./home/workspace/sessions
+    db_path: ./home/workspace/sessions/eon.db
+    memory_dir: ./home/workspace/memories
+    transcript_fsync: true
+
+  limits:
+    max_message_chars: 8000
+    max_steer_chars: 8000
+    max_memory_items: 200
+    max_memory_chars: 4000
+
+  attachments:
+    image_max_mb: 5
+    file_max_mb: 50
+    downsample_max_px: 2048
+    request_image_max_mb: 20
+
+  reader:
+    timeout_seconds: 10
+    max_results: 20
+
+  tools:
+    max_tools: 50
+    max_tool_schema_chars: 204800
+    proxy:
+      host: ${EON_PROXY_HOST:}
+      port: ${EON_PROXY_PORT:0}
+    web_fetch:
+      max_content_length: 50000
+      max_urls: 5
+      per_url_timeout_seconds: 10
+      total_timeout_seconds: 20
+      # 留空使用内置 Chrome UA；站点按版本调整策略时再覆盖
+      user_agent: ""
+      max_redirects: 5
+      retries: 1
+    download:
+      max_file_size_mb: 100
+      timeout_seconds: 900
+    read_file:
+      max_file_size_mb: 20
+    write_file:
+      max_content_chars: 1000000
+    list_dir:
+      max_entries: 1000

@@ -1,0 +1,24 @@
+name: eon-agent
+
+services:
+  eon-agent:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: eon-agent:1.0.0
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - eon-data:/app/home
+    ports:
+      - "8080:8080"
+    stop_grace_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+volumes:
+  eon-data:
