@@ -1,7 +1,7 @@
 package cn.kong.eon.web;
 
 import cn.kong.eon.config.EonProperties;
-import cn.kong.eon.storage.SqliteDatabase;
+import cn.kong.eon.storage.db.SqliteDatabase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;

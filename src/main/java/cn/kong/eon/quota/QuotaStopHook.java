@@ -4,7 +4,7 @@ import cn.kong.agent.engine.hook.HookResult;
 import cn.kong.agent.engine.hook.StopHook;
 import cn.kong.agent.engine.loop.LoopState;
 import cn.kong.agent.engine.msg.LlmUsage;
-import cn.kong.eon.storage.SessionRepository;
+import cn.kong.eon.storage.db.SessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

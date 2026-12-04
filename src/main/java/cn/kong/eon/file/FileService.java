@@ -2,10 +2,10 @@ package cn.kong.eon.file;
 
 import cn.kong.eon.web.ApiException;
 import cn.kong.eon.session.SessionGuard;
-import cn.kong.eon.storage.PathWorkspace;
+import cn.kong.eon.storage.artifact.PathWorkspace;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
-import cn.kong.eon.storage.MediaTypes;
+import cn.kong.eon.file.MediaTypes;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;

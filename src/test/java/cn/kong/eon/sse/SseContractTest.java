@@ -4,7 +4,7 @@ import cn.kong.agent.engine.event.RuntimeEvent;
 import cn.kong.agent.engine.loop.TerminalReason;
 import cn.kong.agent.engine.msg.LlmUsage;
 import cn.kong.eon.config.EonProperties;
-import cn.kong.eon.storage.PathWorkspace;
+import cn.kong.eon.storage.artifact.PathWorkspace;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 

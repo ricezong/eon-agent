@@ -10,7 +10,7 @@ import cn.kong.agent.engine.msg.ToolResult;
 import cn.kong.agent.engine.todo.Todo;
 import cn.kong.agent.engine.todo.TodoStatus;
 import cn.kong.eon.config.EonProperties;
-import cn.kong.eon.storage.PathWorkspace;
+import cn.kong.eon.storage.artifact.PathWorkspace;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

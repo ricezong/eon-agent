@@ -20,7 +20,7 @@ public final class ToolViews {
     private static final int MAX_TITLE = 160;
     // 地址不截断：生成链接的工具按编码后长度校验（见 VideoSearchTool），超出即失败；
     // 条目总长超限时由 build 裁剪条目并置 truncated，而不是把地址截成不可用
-    static final int MAX_URL = 6_400;
+    public static final int MAX_URL = 6_400;
     private static final int MAX_SHORT = 120;
 
     private ToolViews() {

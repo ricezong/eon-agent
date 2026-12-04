@@ -43,12 +43,23 @@
 ```text
 agent-engine  引擎内核（本地仓库依赖 cn.kong.agent:agent-engine）：主循环、会话、上下文、待办、钩子、端口、事件
 reader-engine 书源/漫画源引擎（本地仓库依赖 cn.kong:reader-engine）：内置书源与解析
-src/          后端单模块（cn.kong.eon）：检索/文件工具、用户标识、REST/SSE、LLM 客户端、SQLite、文件存储
+src/          后端单模块（cn.kong.eon），按能力分包：
+              能力：chat/{upload,dto}   session          sse       tool/{web,fs,media,agent}
+                    search              reader           memory    quota/{admin}
+                    file                monitor          identity  interaction
+              基座：storage/{db,transcript,artifact}      web       config
+                    runtime（引擎装配）  llm（模型客户端）
 frontend/     内部前端模块（Vue3 + Vite，见 frontend/README.md）
 deploy/       部署模板（Docker Compose、Dockerfile）；jar 从 target/ 手动上传到服务器的 deploy/
 ```
 
-后端为单模块，依赖 `agent-engine` 与 `reader-engine`；工具实现集中在纯 Java 的 `tool` 包，检索提供方在 `search` 包，阅读引擎编排在 `reader` 包（Spring Bean 装配）。
+后端为单模块，依赖 `agent-engine` 与 `reader-engine`。业务能力按领域分包：`chat`（对话受理、附件上传、
+steer）、`session`（会话生命周期与上下文压缩）、`tool`（纯 Java 工具实现，按能力分 `web`/`fs`/`media`/`agent`
+子包）、`search`（检索提供方）、`reader`（阅读引擎编排）、`memory`、`quota`（额度核算，`admin` 为运维后管）、
+`file`（工作区文件接口与类型口径）、`monitor`、`identity`、`interaction`、`sse`（事件流通道）。
+基座包为 `storage`（`db` 数据库与会话索引、`transcript` 会话真相源与快照、`artifact` 工作区沙箱与工具结果工件）、
+`web`（HTTP 横切：request_id、身份过滤、错误封装、健康检查）、`config`（参数绑定）、`runtime`（引擎装配与
+提示词分节）、`llm`（模型客户端）。依赖方向自下而上：基座 → 能力 → 接入（`chat`/`sse`/`monitor`）。
 引擎内核不依赖 Spring，通过 `EngineAutoConfiguration` 自动装配 `AgentRuntime`，端口适配器、
 提示词分节、钩子以 Bean 注入。引擎行为参数前缀 `agent.engine.*`，应用参数前缀 `eon.*`。
 

@@ -2,7 +2,7 @@ package cn.kong.eon.session;
 
 import cn.kong.agent.engine.event.RuntimeEvent;
 import cn.kong.agent.engine.loop.TerminalReason;
-import cn.kong.eon.storage.SessionRepository;
+import cn.kong.eon.storage.db.SessionRepository;
 import cn.kong.eon.testing.FakeIdentityConfig;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

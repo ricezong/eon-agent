@@ -6,7 +6,7 @@ import cn.kong.agent.engine.msg.LlmUsage;
 import cn.kong.agent.engine.msg.ToolResult;
 import cn.kong.agent.engine.todo.Todo;
 import cn.kong.agent.engine.port.interaction.InteractionChannel;
-import cn.kong.eon.storage.PathWorkspace;
+import cn.kong.eon.storage.artifact.PathWorkspace;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;

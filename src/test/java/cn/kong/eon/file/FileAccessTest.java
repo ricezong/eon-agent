@@ -1,7 +1,7 @@
 package cn.kong.eon.file;
 
-import cn.kong.eon.storage.SessionRepository;
-import cn.kong.eon.storage.PathWorkspace;
+import cn.kong.eon.storage.artifact.PathWorkspace;
+import cn.kong.eon.storage.db.SessionRepository;
 import cn.kong.eon.testing.FakeIdentityConfig;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

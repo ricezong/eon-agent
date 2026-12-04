@@ -2,7 +2,7 @@ package cn.kong.eon.runtime;
 
 import cn.kong.agent.engine.prompt.PromptSection;
 import cn.kong.eon.config.EonProperties;
-import cn.kong.eon.storage.PathWorkspace;
+import cn.kong.eon.storage.artifact.PathWorkspace;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;

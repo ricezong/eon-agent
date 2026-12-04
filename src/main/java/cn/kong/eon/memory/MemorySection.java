@@ -1,8 +1,8 @@
 package cn.kong.eon.memory;
 
 import cn.kong.agent.engine.prompt.PromptSection;
-import cn.kong.eon.storage.SessionRepository;
 import cn.kong.eon.memory.MemoryStore;
+import cn.kong.eon.storage.db.SessionRepository;
 import org.springframework.stereotype.Component;
 
 /**

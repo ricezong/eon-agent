@@ -8,7 +8,7 @@ import cn.kong.agent.engine.loop.LoopState;
 import cn.kong.agent.engine.loop.TerminalReason;
 import cn.kong.agent.engine.msg.LlmUsage;
 import cn.kong.agent.engine.msg.ToolCall;
-import cn.kong.eon.storage.SessionRepository;
+import cn.kong.eon.storage.db.SessionRepository;
 import org.springframework.stereotype.Component;
 
 /**

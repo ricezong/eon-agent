@@ -1,12 +1,12 @@
 package cn.kong.eon.sse;
 
 import cn.kong.eon.config.EonProperties;
-import cn.kong.eon.web.ApiException;
-import cn.kong.eon.web.UserIdentityFilter;
 import cn.kong.eon.session.SessionGuard;
 import cn.kong.eon.sse.SessionChannel;
 import cn.kong.eon.sse.SessionStreamRegistry;
 import cn.kong.eon.sse.SsePump;
+import cn.kong.eon.web.ApiException;
+import cn.kong.eon.web.UserIdentityFilter;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

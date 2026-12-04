@@ -1,5 +1,9 @@
 package cn.kong.eon.chat;
 
+import cn.kong.eon.chat.dto.ChatAccepted;
+import cn.kong.eon.chat.dto.ChatRequest;
+import cn.kong.eon.chat.upload.UploadRefDto;
+import cn.kong.eon.chat.upload.UploadService;
 import cn.kong.eon.web.UserIdentityFilter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

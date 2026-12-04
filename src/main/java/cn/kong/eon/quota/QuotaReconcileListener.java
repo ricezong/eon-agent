@@ -2,7 +2,7 @@ package cn.kong.eon.quota;
 
 import cn.kong.agent.engine.event.RuntimeEvent;
 import cn.kong.agent.engine.msg.LlmUsage;
-import cn.kong.eon.storage.SessionRepository;
+import cn.kong.eon.storage.db.SessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;

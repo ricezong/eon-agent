@@ -1,8 +1,8 @@
 package cn.kong.eon.memory;
 
 import cn.kong.eon.config.EonProperties;
-import cn.kong.eon.storage.SessionRepository;
 import cn.kong.eon.memory.MemoryAccess;
+import cn.kong.eon.storage.db.SessionRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
