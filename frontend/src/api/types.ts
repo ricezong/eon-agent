@@ -146,6 +146,10 @@ export interface SessionDetail {
   /** 更早一页的上界（不含），null 表示没有更早历史。 */
   next_before_seq: number | null
   recap: string | null
+  /** 待答问题；刷新后据此恢复问答卡，无待答时缺省。 */
+  pending_question?: QuestionAskedData | null
+  /** 待裁决审批；刷新后据此恢复审批卡，无待审批时缺省。 */
+  pending_approval?: ApprovalRequestedData | null
 }
 
 export interface FileEntry {

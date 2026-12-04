@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -30,7 +31,7 @@ public class ApprovalService {
     /** 出舱审批并阻塞等待用户裁决；超时、中断或异常按拒绝处理。 */
     public boolean approve(String sessionId, ToolCall call) {
         CompletableFuture<Boolean> future = new CompletableFuture<>();
-        if (pending.putIfAbsent(call.id(), new Pending(sessionId, future)) != null) {
+        if (pending.putIfAbsent(call.id(), new Pending(sessionId, call, future)) != null) {
             return false;
         }
         try {
@@ -65,6 +66,14 @@ public class ApprovalService {
                 .forEach(p -> p.future().complete(false));
     }
 
-    private record Pending(String sessionId, CompletableFuture<Boolean> future) {
+    /** 会话当前待裁决的调用；无待审批返回 empty。会话详情据此在刷新后恢复审批卡。 */
+    public Optional<ToolCall> pendingCall(String sessionId) {
+        return pending.values().stream()
+                .filter(p -> p.sessionId().equals(sessionId))
+                .map(Pending::call)
+                .findFirst();
+    }
+
+    private record Pending(String sessionId, ToolCall call, CompletableFuture<Boolean> future) {
     }
 }

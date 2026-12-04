@@ -42,6 +42,8 @@ export const useChatStore = defineStore('chat', () => {
   const compactingIds = ref<Set<string>>(new Set())
   const compacting = computed(() =>
     sessions.currentId !== null && compactingIds.value.has(sessions.currentId))
+  /** 会话详情加载中：此时 items 为空是中间态，不代表首页或无消息。 */
+  const loadingSession = ref(false)
 
   const conns = new Map<string, SseConnection>()
   const connSeen = new Map<string, number>()
@@ -180,6 +182,9 @@ export const useChatStore = defineStore('chat', () => {
     state.value.live.push(...preserved)
     state.value.todos = detail.todos
     state.value.context = detail.context_usage
+    // 待答与待审批只会随运行中的 run 存在：非运行态仍带 pending 说明快照已过期，按无卡片处理。
+    state.value.question = detail.running ? detail.pending_question ?? null : null
+    state.value.approval = detail.running ? detail.pending_approval ?? null : null
     state.value.running = detail.running
     state.value.phase = detail.running ? 'awaiting_model' : 'finished'
     state.value.needsReconcile = false
@@ -326,23 +331,32 @@ export const useChatStore = defineStore('chat', () => {
     const seq = ++openSeq
     switching = true
     activeId = id
+    // 先清空再拉详情；这段窗口由 loadingSession 标记，视图不能当成首页。
+    loadingSession.value = true
     resetForSession(state.value, internals)
     historyItems.value = []
     clearRunCopy()
     nextBeforeSeq.value = null
+    // 右栏投影属于上一个会话，装载期间不能继续展示。
+    monitor.clear()
     // transcript 尾页会重建历史，重开一条 live-only 连接，避免旧 SSE 回放造成重复。
     dropConn(id)
-    await sessions.select(id)
-    if (seq !== openSeq || activeId !== id) {
-      switching = false
-      return
+    try {
+      // 投影与详情并行拉取；两者都带会话与版本校验，乱序响应不会串味。
+      void monitor.load(id)
+      await sessions.select(id)
+      if (seq !== openSeq || activeId !== id) return
+      if (sessions.detail) applyDetail(sessions.detail, false, false)
+      sessions.setRunning(id, state.value.running)
+      sessionEpoch.value += 1
+      ensureConn(id, false)
+    } finally {
+      // 快速连续切换时，只有最后一次请求有权结束加载态。
+      if (seq === openSeq) {
+        switching = false
+        loadingSession.value = false
+      }
     }
-    if (sessions.detail) applyDetail(sessions.detail, false, false)
-    sessions.setRunning(id, state.value.running)
-    switching = false
-    sessionEpoch.value += 1
-    ensureConn(id, false)
-    void monitor.load(id)
   }
 
   /** 向上翻页：加载更早一页并只重建历史项；实时项不受影响。 */
@@ -375,6 +389,7 @@ export const useChatStore = defineStore('chat', () => {
     pendingSteers.value = []
     switching = true
     activeId = null
+    loadingSession.value = false
     resetForSession(state.value, internals)
     historyItems.value = []
     clearRunCopy()
@@ -558,6 +573,7 @@ export const useChatStore = defineStore('chat', () => {
     compacting,
     contextPercent,
     pendingSteers,
+    loadingSession,
     openSession, newChat, loadEarlier, send, interrupt, answerQuestion, resolveApproval, compactContext,
     addSteer, removeSteer, insertSteer,
     refreshContext, closeSession, closeAll, dispose,

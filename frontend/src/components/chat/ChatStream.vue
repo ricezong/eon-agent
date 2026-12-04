@@ -131,14 +131,17 @@ onBeforeUnmount(() => {
   if (activeFrame !== undefined) cancelAnimationFrame(activeFrame)
 })
 
+// 空列表只有在会话详情已就位时才代表"没有内容"；加载中的空列表是中间态，不能渲染首页。
 const showHero = computed(() =>
-  chat.items.length === 0 && (chat.phase === 'idle' || chat.phase === 'finished'))
+  !chat.loadingSession && chat.items.length === 0
+  && (chat.phase === 'idle' || chat.phase === 'finished'))
 </script>
 
 <template>
   <div class="stream-area">
     <div ref="scrollEl" class="stream" @scroll="onScroll">
       <div class="stream-inner">
+        <div v-if="chat.loadingSession" class="earlier-hint muted">正在加载会话…</div>
         <div v-if="chat.earlierLoading" class="earlier-hint muted">正在加载更早的消息…</div>
         <div
           v-for="item in chat.items"

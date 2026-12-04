@@ -254,8 +254,8 @@ onBeforeUnmount(() => {
   background: var(--surface-solid);
   border: 1px solid var(--border);
 }
-.w-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
-.w-question { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.5; color: var(--fg); }
+.w-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-width: 0; }
+.w-question { flex: 1; min-width: 0; max-height: 40vh; overflow-y: auto; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; color: var(--fg); }
 .w-nav { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
 .w-nav-btn { width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; font-size: 17px; line-height: 1; cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease; }
 .w-nav-btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); color: var(--fg); }
@@ -272,7 +272,7 @@ onBeforeUnmount(() => {
 .w-row.on { background: var(--hover); color: var(--fg); border-radius: 8px; border-bottom-color: transparent; }
 .w-badge { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--panel-2); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
 .w-row.on .w-badge { background: var(--fg); color: var(--bg); }
-.w-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .w-arrow { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease; }
 .w-arrow:hover { background: var(--hover); border-color: var(--border-strong); color: var(--fg); }
 .w-row.on .w-arrow { color: var(--fg); border-color: var(--border-strong); }

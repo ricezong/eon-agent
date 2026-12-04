@@ -15,6 +15,10 @@ export const useMonitorStore = defineStore('monitor', () => {
   const environment = computed(() => projection.value?.environment ?? null)
 
   async function load(id: string): Promise<void> {
+    // 跨会话装载先丢弃旧投影：新投影回来前右栏不应显示上一个会话的来源与产出。
+    if (projection.value && projection.value.session_id !== id) {
+      projection.value = null
+    }
     activeId.value = id
     apply(id, await agent.getMonitor(id).catch(() => null))
   }

@@ -10,6 +10,12 @@ const chat = useChatStore()
 const ui = useUiStore()
 // 未开始对话（首页/新会话）不展示顶栏。
 const started = computed(() => !!sessions.currentId || chat.items.length > 0)
+// 详情属于上一个会话时不能拿来当标题；切换期间用列表里的标题占位，避免闪旧标题。
+const title = computed(() => {
+  const detail = sessions.detail
+  if (detail && detail.session_id === sessions.currentId) return detail.title
+  return sessions.list.find((item) => item.session_id === sessions.currentId)?.title || '新会话'
+})
 </script>
 
 <template>
@@ -17,7 +23,7 @@ const started = computed(() => !!sessions.currentId || chat.items.length > 0)
     <button v-if="!ui.leftOpen" class="icon-btn hamburger" type="button" aria-label="展开会话列表" @click="ui.leftOpen = true">
       <Icon name="menu" :size="18" />
     </button>
-    <h1 class="title">{{ sessions.detail?.title || '新会话' }}</h1>
+    <h1 class="title">{{ title }}</h1>
     <button class="icon-btn right-toggle" :class="{ active: ui.rightOpen }" type="button"
       :aria-label="ui.rightOpen ? '收起右栏' : '展开右栏'" @click="ui.rightOpen = !ui.rightOpen">
       <Icon name="panel" :size="18" />

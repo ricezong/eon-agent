@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
@@ -36,7 +37,7 @@ public class AskChannel implements InteractionChannel {
     @Override
     public QuestionReply ask(Question question, Duration timeout) {
         String sessionId = sessionOf(question.id());
-        Pending next = new Pending(question.id(), new CompletableFuture<>());
+        Pending next = new Pending(question.id(), question, new CompletableFuture<>());
         if (pending.putIfAbsent(question.id(), next) != null) {
             return new QuestionReply.Cancelled();
         }
@@ -84,11 +85,19 @@ public class AskChannel implements InteractionChannel {
                 .forEach(p -> p.future().complete(new QuestionReply.Cancelled()));
     }
 
+    /** 会话当前待答问题；无待答返回 empty。会话详情据此在刷新后恢复问答卡。 */
+    public Optional<Question> pendingQuestion(String sessionId) {
+        return pending.values().stream()
+                .filter(p -> sessionOf(p.questionId()).equals(sessionId))
+                .map(Pending::question)
+                .findFirst();
+    }
+
     private static String sessionOf(String questionId) {
         int split = questionId.indexOf(':');
         return split <= 0 ? "" : questionId.substring(0, split);
     }
 
-    private record Pending(String questionId, CompletableFuture<QuestionReply> future) {
+    private record Pending(String questionId, Question question, CompletableFuture<QuestionReply> future) {
     }
 }

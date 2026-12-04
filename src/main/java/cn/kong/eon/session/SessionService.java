@@ -5,11 +5,15 @@ import cn.kong.agent.engine.msg.ChatMsg;
 import cn.kong.agent.engine.transcript.TranscriptEntry;
 import cn.kong.agent.engine.transcript.TranscriptPort;
 import cn.kong.eon.config.EonProperties;
+import cn.kong.eon.interaction.ApprovalService;
+import cn.kong.eon.interaction.AskChannel;
 import cn.kong.eon.quota.TokenQuotaService;
 import cn.kong.eon.runtime.RunState;
 import cn.kong.eon.storage.artifact.PathWorkspace;
 import cn.kong.eon.storage.db.SessionRepository;
 import cn.kong.eon.web.ApiException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -39,10 +43,14 @@ public class SessionService {
     private final SessionGuard guard;
     private final PathWorkspace workspace;
     private final TokenQuotaService quota;
+    private final AskChannel askChannel;
+    private final ApprovalService approvalService;
+    private final ObjectMapper mapper;
 
     public SessionService(SessionRepository sessions, TranscriptPort transcript, AgentRuntime engine,
                           RunState runState, SessionGuard guard, EonProperties properties,
-                          PathWorkspace workspace, TokenQuotaService quota) {
+                          PathWorkspace workspace, TokenQuotaService quota,
+                          AskChannel askChannel, ApprovalService approvalService, ObjectMapper mapper) {
         this.sessions = sessions;
         this.transcript = transcript;
         this.engine = engine;
@@ -51,6 +59,9 @@ public class SessionService {
         this.baseDir = Path.of(properties.storage().baseDir()).toAbsolutePath().normalize();
         this.workspace = workspace;
         this.quota = quota;
+        this.askChannel = askChannel;
+        this.approvalService = approvalService;
+        this.mapper = mapper;
     }
 
     public SessionRepository.SessionRow create(String userId, String title) {
@@ -98,7 +109,41 @@ public class SessionService {
                 .toList();
         return new SessionDetailDto(row.id(), row.title(), row.createdAt(), row.lastActiveAt(),
                 row.messageCount(), running, usageDto,
-                todos, nextBeforeSeq, messages, engine.recap(sessionId));
+                todos, nextBeforeSeq, messages, engine.recap(sessionId),
+                pendingQuestion(sessionId), pendingApproval(sessionId));
+    }
+
+    // 提问与审批出舱后只活在内存；随会话详情一并返回，刷新后才能恢复卡片。
+    private SessionDetailDto.PendingQuestionDto pendingQuestion(String sessionId) {
+        return askChannel.pendingQuestion(sessionId)
+                .map(question -> new SessionDetailDto.PendingQuestionDto(question.id(), question.title(),
+                        question.asks().stream()
+                                .map(ask -> new SessionDetailDto.AskDto(ask.id(), ask.text(),
+                                        ask.options().stream()
+                                                .map(option -> new SessionDetailDto.OptionDto(option.id(), option.label()))
+                                                .toList(),
+                                        ask.multiple()))
+                                .toList()))
+                .orElse(null);
+    }
+
+    private SessionDetailDto.PendingApprovalDto pendingApproval(String sessionId) {
+        return approvalService.pendingCall(sessionId)
+                .map(call -> new SessionDetailDto.PendingApprovalDto(call.id(), call.name(),
+                        parseJson(call.argumentsJson())))
+                .orElse(null);
+    }
+
+    // 参数按 JSON 对象出舱；非法 JSON 退化为文本节点，避免整条详情失败。
+    private JsonNode parseJson(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return mapper.readTree(value);
+        } catch (Exception e) {
+            return mapper.getNodeFactory().textNode(value);
+        }
     }
 
     public ContextUsageDto contextUsage(String userId, String sessionId) {
