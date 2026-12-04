@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-labelledby="t d">
+  <title id="t">图 3-2：四条依赖规则</title>
+  <desc id="d">允许接入依赖能力、能力依赖基座；runtime 只在启动时依赖所有包；基座与工具不得反依赖业务；web 作为横切类型包被各层共用。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="660" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">依赖规则：哪些箭头可以有，哪些不能</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">分层是阅读地图，不是严格 DAG；下面四条把「有意的例外」也写清楚</text>
+
+  <rect id="r1" class="node" x="60" y="110" width="880" height="100" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <rect x="80" y="144" width="28" height="28" rx="8" fill="#FFFFFF" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="94" y="164" font-size="15" font-weight="600" fill="#3F6B50" text-anchor="middle">✓</text>
+  <text x="124" y="146" font-size="15" font-weight="600" fill="#2B2F36" data-box="r1">允许：接入 → 能力 → 基座</text>
+  <text x="124" y="176" font-size="13" fill="#3F6B50" data-box="r1">ChatService → SessionService → SessionRepository；依赖单向，替换存储时不必改接入层。</text>
+
+  <rect id="r2" class="node" x="60" y="230" width="880" height="100" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <rect x="80" y="264" width="28" height="28" rx="8" fill="#FFFFFF" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="94" y="284" font-size="15" font-weight="600" fill="#5A6270" text-anchor="middle">✓</text>
+  <text x="124" y="266" font-size="15" font-weight="600" fill="#2B2F36" data-box="r2">允许：runtime 依赖所有包</text>
+  <text x="124" y="296" font-size="13" fill="#5A6270" data-box="r2">组合根只在启动时装配工具、搜索、书库与存储；它依赖最多，但不承载业务规则。</text>
+
+  <rect id="r3" class="node" x="60" y="350" width="880" height="100" rx="14" fill="#FCEFE2" stroke="#D08A4E"/>
+  <rect x="80" y="384" width="28" height="28" rx="8" fill="#FFFFFF" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="94" y="404" font-size="15" font-weight="600" fill="#8A4B22" text-anchor="middle">✗</text>
+  <text x="124" y="386" font-size="15" font-weight="600" fill="#2B2F36" data-box="r3">禁止：基座与工具反依赖业务</text>
+  <text x="124" y="416" font-size="13" fill="#8A4B22" data-box="r3">storage 不得 import chat/sse，tool 不得 import sse；否则存储与工具无法独立测试。</text>
+
+  <rect id="r4" class="node" x="60" y="470" width="880" height="100" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <rect x="80" y="504" width="28" height="28" rx="8" fill="#FFFFFF" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="94" y="524" font-size="15" font-weight="600" fill="#5E4A80" text-anchor="middle">!</text>
+  <text x="124" y="506" font-size="15" font-weight="600" fill="#2B2F36" data-box="r4">例外：web 是横切类型包</text>
+  <text x="124" y="536" font-size="13" fill="#5E4A80" data-box="r4">ApiException、ErrorResponse、身份常量被各层共用；这是有意的共享内核，不是分层破坏。</text>
+
+  <text x="60" y="616" font-size="13" fill="#5A6270">检查方法：grep 反向 import。若 storage 出现 import cn.kong.eon.chat，先怀疑设计而不是「先跑起来」。</text>
+</svg>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">图 7-3：模型适配器的失败路径与一次重试</title>
+  <desc id="desc">建连阶段按状态码决定重试，流中失败只在首字节前重试；取消时按是否已有输出收尾，上下文超长错误被重写为固定前缀。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="900" fill="#FBFCFD"/>
+
+  <text x="40" y="48" font-size="20" font-weight="600" fill="#2B2F36">图 7-3：模型适配器的失败路径与一次重试</text>
+  <text x="40" y="74" font-size="13" fill="#5A6270">OpenAiLlmClient#chat 的三段式：建连 → 读流 → 收尾，重试只发生在首字节之前</text>
+
+  <!-- ① 建连与状态码 -->
+  <text x="40" y="120" font-size="14" font-weight="600" fill="#2B2F36">① 建连与状态码</text>
+  <rect id="e1" class="node" x="60" y="140" width="110" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="74" y="167" font-size="13" fill="#333333" data-box="e1">sendAsync</text>
+  <rect id="e2" class="decision" x="200" y="140" width="120" height="44" rx="22" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="260" y="167" font-size="13" fill="#333333" text-anchor="middle" data-box="e2">状态 2xx ?</text>
+  <rect id="e3" class="node" x="350" y="140" width="150" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="364" y="167" font-size="13" fill="#333333" data-box="e3">IdleGuardStream</text>
+  <rect id="e4" class="node" x="530" y="140" width="170" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="544" y="167" font-size="13" fill="#333333" data-box="e4">parse 逐行读 SSE</text>
+
+  <path class="flow" d="M 170 162 L 198 162" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 320 162 L 348 162" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="325" y="155" font-size="13" fill="#5A6270">是</text>
+  <path class="flow" d="M 500 162 L 528 162" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="e5" class="node" x="200" y="212" width="160" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="214" y="239" font-size="13" fill="#333333" data-box="e5">读取错误正文 ≤4KB</text>
+  <path class="flow" d="M 260 184 L 260 210" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="266" y="201" font-size="13" fill="#5A6270">否</text>
+
+  <rect id="e6" class="decision" x="390" y="212" width="160" height="44" rx="22" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="404" y="239" font-size="13" fill="#333333" data-box="e6">429 / 408 / 5xx</text>
+  <path class="flow" d="M 360 234 L 388 234" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="e7" class="decision" x="580" y="212" width="170" height="44" rx="22" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="594" y="239" font-size="13" fill="#333333" data-box="e7">attempt 0 且未开流?</text>
+  <path class="flow" d="M 550 234 L 578 234" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="554" y="227" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="e8" class="node" x="780" y="212" width="170" height="44" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="794" y="239" font-size="13" fill="#333333" data-box="e8">重试一次（200ms）</text>
+  <path class="flow" d="M 750 234 L 778 234" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="754" y="227" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="e9" class="node" x="580" y="300" width="190" height="44" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="594" y="327" font-size="13" fill="#8A4B22" data-box="e9">httpError → onError</text>
+  <path class="flow" d="M 470 256 L 470 280 L 620 280 L 620 298" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="476" y="273" font-size="13" fill="#5A6270">否</text>
+  <path class="flow" d="M 665 256 L 665 298" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="672" y="273" font-size="13" fill="#5A6270">否</text>
+
+  <!-- ② 流中异常与取消 -->
+  <text x="40" y="382" font-size="14" font-weight="600" fill="#2B2F36">② 流中异常与取消</text>
+  <rect id="g1" class="node" x="60" y="400" width="170" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="74" y="427" font-size="13" fill="#333333" data-box="g1">空闲 120s / IO 异常</text>
+  <rect id="g2" class="decision" x="270" y="400" width="190" height="44" rx="22" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="284" y="427" font-size="13" fill="#333333" data-box="g2">首字节前且 attempt 0?</text>
+  <path class="flow" d="M 230 422 L 268 422" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="g3" class="node" x="500" y="400" width="150" height="44" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="514" y="427" font-size="13" fill="#333333" data-box="g3">重试一次</text>
+  <path class="flow" d="M 460 422 L 498 422" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="468" y="415" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="g6" class="node" x="270" y="472" width="190" height="44" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="284" y="499" font-size="13" fill="#8A4B22" data-box="g6">onError 上报失败</text>
+  <path class="flow" d="M 365 444 L 365 470" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="371" y="463" font-size="13" fill="#5A6270">否</text>
+
+  <rect id="g5" class="node" x="60" y="472" width="150" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="74" y="499" font-size="13" fill="#333333" data-box="g5">chunk.error</text>
+  <path class="flow" d="M 210 494 L 268 494" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="g7" class="node" x="60" y="544" width="150" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="74" y="571" font-size="13" fill="#333333" data-box="g7">取消广播</text>
+  <rect id="g8" class="decision" x="270" y="544" width="150" height="44" rx="22" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="284" y="571" font-size="13" fill="#333333" data-box="g8">已有输出?</text>
+  <path class="flow" d="M 210 566 L 268 566" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="g9" class="node" x="470" y="544" width="190" height="44" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="484" y="571" font-size="13" fill="#333333" data-box="g9">finishCancelled</text>
+  <path class="flow" d="M 420 566 L 468 566" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="428" y="559" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="g10" class="node" x="470" y="616" width="190" height="44" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="484" y="643" font-size="13" fill="#8A4B22" data-box="g10">onError 模型流被中断</text>
+  <path class="flow" d="M 345 588 L 345 638 L 468 638" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="351" y="610" font-size="13" fill="#5A6270">否</text>
+
+  <!-- ③ 错误语义 -->
+  <text x="40" y="700" font-size="14" font-weight="600" fill="#2B2F36">③ 错误语义与引擎联动</text>
+  <rect id="h1" class="node" x="60" y="716" width="150" height="44" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="74" y="743" font-size="13" fill="#333333" data-box="h1">httpError()</text>
+  <rect id="h2" class="decision" x="250" y="712" width="210" height="52" rx="26" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="264" y="732" font-size="13" fill="#333333" data-box="h2">400/422 且正文含</text>
+  <text x="264" y="752" font-size="13" fill="#333333" data-box="h2">context length?</text>
+  <path class="flow" d="M 210 738 L 248 738" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="h3" class="node" x="500" y="716" width="250" height="44" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="514" y="743" font-size="13" fill="#5E4A80" data-box="h3">context_length exceeded:</text>
+  <path class="flow" d="M 460 738 L 498 738" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="464" y="731" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="h4" class="node" x="790" y="712" width="150" height="52" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="804" y="734" font-size="13" fill="#5E4A80" data-box="h4">引擎 REACTIVE</text>
+  <text x="804" y="754" font-size="13" fill="#5E4A80" data-box="h4">压缩（第 8 章）</text>
+  <path class="flow" d="M 750 738 L 788 738" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="h5" class="node" x="250" y="784" width="210" height="40" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="264" y="809" font-size="13" fill="#333333" data-box="h5">普通异常上报</text>
+  <path class="flow" d="M 355 764 L 355 782" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="361" y="777" font-size="13" fill="#5A6270">否</text>
+
+  <text x="40" y="854" font-size="13" fill="#5A6270">重试上限固定 1 次：chunk.error 按 messageStarted 判定，读流 IOException 按 parse 返回值判定。</text>
+  <text x="40" y="878" font-size="13" fill="#5A6270">注意：parse 抛出时返回值尚未回填，流中 IOException 也可能进入重试分支——当前实现的已知窄边界。</text>
+</svg>

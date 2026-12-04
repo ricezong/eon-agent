@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" width="1000" height="780" role="img" aria-labelledby="title desc">
+  <title id="title">图 10-1：一次任务要过的三道闸门</title>
+  <desc id="desc">聊天受理时的并发闸、工具执行前的权限审批闸、贯穿运行的 token 用量闸；三道闸门位置不同，失败都倾向于拒绝。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="780" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 10-1：一次任务要过的三道闸门</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">受理闸控并发，执行闸控破坏性操作，用量闸按会话累计 token 记账；三者都在不同时间点生效</text>
+
+  <!-- left flow -->
+  <rect id="req" x="40" y="110" width="360" height="56" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="56" y="133" font-size="14" font-weight="600" fill="#2B2F36" data-box="req">POST /api/v1/chat（JSON）</text>
+  <text x="56" y="153" font-size="13" fill="#2B4A66" data-box="req">ChatService#chat 受理消息</text>
+
+  <line x1="220" y1="166" x2="220" y2="184" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="permit" x="40" y="184" width="360" height="72" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="208" font-size="14" font-weight="600" fill="#2B2F36" data-box="permit">受理闸：TurnPermitService#acquire</text>
+  <text x="56" y="232" font-size="13" fill="#5E4A80" data-box="permit">全局 8 个许可 + 同会话唯一占位</text>
+
+  <line x1="220" y1="256" x2="220" y2="274" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="run" x="40" y="274" width="360" height="56" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="297" font-size="14" font-weight="600" fill="#2B2F36" data-box="run">AgentRuntime#run</text>
+  <text x="56" y="317" font-size="13" fill="#2B4A66" data-box="run">进入主循环，逐轮调模型</text>
+
+  <line x1="220" y1="330" x2="220" y2="348" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="toolcall" x="40" y="348" width="360" height="56" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="371" font-size="14" font-weight="600" fill="#2B2F36" data-box="toolcall">模型请求工具调用</text>
+  <text x="56" y="391" font-size="13" fill="#2B4A66" data-box="toolcall">ToolExecutor#execute</text>
+
+  <line x1="220" y1="404" x2="220" y2="422" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="gate" x="40" y="422" width="360" height="86" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="446" font-size="14" font-weight="600" fill="#2B2F36" data-box="gate">执行闸：PermissionPolicy</text>
+  <text x="56" y="468" font-size="13" fill="#8A4B22" data-box="gate">destructive → ASK；其余 ALLOW</text>
+  <text x="56" y="490" font-size="13" fill="#8A4B22" data-box="gate">ASK 经 ApprovalService 等用户裁决</text>
+
+  <line x1="220" y1="508" x2="220" y2="526" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="exec" x="40" y="526" width="360" height="56" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="549" font-size="14" font-weight="600" fill="#2B2F36" data-box="exec">执行工具 / 或 denied</text>
+  <text x="56" y="569" font-size="13" fill="#3F6B50" data-box="exec">结果回填 transcript</text>
+
+  <line x1="220" y1="582" x2="220" y2="600" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="finish" x="40" y="600" width="360" height="56" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="623" font-size="14" font-weight="600" fill="#2B2F36" data-box="finish">run 结束</text>
+  <text x="56" y="643" font-size="13" fill="#5A6270" data-box="finish">StopHook + RunFinished 继续对账</text>
+
+  <!-- right cards -->
+  <rect id="a" x="450" y="110" width="510" height="120" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="466" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="a">① 受理闸（并发舱壁）</text>
+  <text x="466" y="160" font-size="13" fill="#5E4A80" data-box="a">全局 Semaphore(maxConcurrentTurns = 8)</text>
+  <text x="466" y="182" font-size="13" fill="#5E4A80" data-box="a">同会话 putIfAbsent 去重，重复提交 409 session_busy</text>
+  <text x="466" y="204" font-size="13" fill="#5E4A80" data-box="a">全局许可耗尽 → 429 too_many_requests</text>
+
+  <rect id="b" x="450" y="250" width="510" height="210" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="466" y="276" font-size="14" font-weight="600" fill="#2B2F36" data-box="b">② 执行闸（权限 + 人工审批）</text>
+  <text x="466" y="300" font-size="13" fill="#8A4B22" data-box="b">DefaultPermissionPolicy：destructive=true → ASK</text>
+  <text x="466" y="322" font-size="13" fill="#8A4B22" data-box="b">宿主显式 autoApproveDestructive=false</text>
+  <text x="466" y="344" font-size="13" fill="#8A4B22" data-box="b">发 approval_requested → POST /approvals/{callId}</text>
+  <text x="466" y="366" font-size="13" fill="#8A4B22" data-box="b">等待 600s；超时 / 中断 / 异常 → deny（fail-closed）</text>
+  <text x="466" y="388" font-size="13" fill="#8A4B22" data-box="b">非 ALLOW → ToolResult.denied，denied=true</text>
+  <text x="466" y="410" font-size="13" fill="#8A4B22" data-box="b">interrupt 同时取消待答问题与待审批操作</text>
+  <text x="466" y="432" font-size="13" fill="#8A4B22" data-box="b">未知工具 descriptor=null → 放行后由注册表失败</text>
+
+  <rect id="c" x="450" y="480" width="510" height="176" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="466" y="506" font-size="14" font-weight="600" fill="#2B2F36" data-box="c">③ 用量闸（Token 账户）</text>
+  <text x="466" y="530" font-size="13" fill="#3F6B50" data-box="c">受理前 assertAvailable：耗尽 402，账本故障 503</text>
+  <text x="466" y="552" font-size="13" fill="#3F6B50" data-box="c">pre-tool 同步会话累计用量；耗尽 → ABORTED</text>
+  <text x="466" y="574" font-size="13" fill="#3F6B50" data-box="c">stop / RunFinished 再对账，失败只告警</text>
+  <text x="466" y="596" font-size="13" fill="#3F6B50" data-box="c">pre-tool 记账失败 → ERROR，避免无记录消耗</text>
+  <text x="466" y="618" font-size="13" fill="#3F6B50" data-box="c">checkpoint 增量幂等，重复结算不重复扣</text>
+  <text x="466" y="640" font-size="13" fill="#3F6B50" data-box="c">默认新用户 2,000,000 token，额度永久有效</text>
+
+  <text x="40" y="710" font-size="13" fill="#5A6270">三道闸门的时间尺度不同：受理闸看瞬时并发，执行闸看单次操作，用量闸看会话累计；任何一道失败都不会静默放行。</text>
+  <text x="40" y="738" font-size="13" fill="#5A6270">注意：并发许可在 RunFinished 事件里释放，即使 SSE 没有订阅者也会触发。</text>
+</svg>

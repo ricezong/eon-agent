@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 860" width="1000" height="860" role="img" aria-labelledby="title desc">
+  <title id="title">图 16-1：测试金字塔——单元、契约、全栈、评测各管一段</title>
+  <desc id="desc">四层测试从下到上依次是纯单元、适配器与契约、MockMvc 全栈、真实服务评测；右侧列出测试替身三件套、假模型的边界、当前规模与执行命令。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="860" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 16-1：测试金字塔——单元、契约、全栈、评测各管一段</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">越低层越快、越确定；越高层越接近真实行为。假模型只验证宿主编排，真实质量交给评测抽样</text>
+
+  <rect id="l4" x="40" y="110" width="640" height="130" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="l4">L4 评测 · 真实服务 + 真实模型</text>
+  <text x="56" y="166" font-size="13" fill="#8A4B22" data-box="l4">evals/dataset.jsonl：33 条样例，6 类场景</text>
+  <text x="56" y="190" font-size="13" fill="#8A4B22" data-box="l4">runner 走 HTTP/SSE；确定性检查 + 可选 DeepEval</text>
+  <text x="56" y="214" font-size="13" fill="#8A4B22" data-box="l4">输出 report.md、summary.json、cases/*.json</text>
+
+  <rect id="l3" x="40" y="270" width="640" height="130" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="298" font-size="14" font-weight="600" fill="#2B2F36" data-box="l3">L3 全栈 · MockMvc + SpringBootTest</text>
+  <text x="56" y="326" font-size="13" fill="#5E4A80" data-box="l3">ChatFlowTest 18 个场景：工具、SSE、恢复、中断、审批</text>
+  <text x="56" y="350" font-size="13" fill="#5E4A80" data-box="l3">SessionAccessTest / FileAccessTest / AdminControllerTest：隔离与权限</text>
+  <text x="56" y="374" font-size="13" fill="#5E4A80" data-box="l3">替身：FakeLlmPort 脚本队列 + FakeIdentityVerifier</text>
+
+  <rect id="l2" x="40" y="430" width="640" height="130" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="458" font-size="14" font-weight="600" fill="#2B2F36" data-box="l2">L2 适配器与契约 · 进程内 stub</text>
+  <text x="56" y="486" font-size="13" fill="#2B4A66" data-box="l2">OpenAiLlmClientStreamTest：本地 SSE 分片与取消</text>
+  <text x="56" y="510" font-size="13" fill="#2B4A66" data-box="l2">ScanIdentityVerifierTest：本地验签 stub，验证缓存与失败关闭</text>
+  <text x="56" y="534" font-size="13" fill="#2B4A66" data-box="l2">SseContractTest / SystemPromptContractTest：对外形状不许漂移</text>
+
+  <rect id="l1" x="40" y="590" width="640" height="130" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="618" font-size="14" font-weight="600" fill="#2B2F36" data-box="l1">L1 纯单元 · 无 Spring、无网络</text>
+  <text x="56" y="646" font-size="13" fill="#3F6B50" data-box="l1">PathWorkspaceTest：双根、越界、upload 只读</text>
+  <text x="56" y="670" font-size="13" fill="#3F6B50" data-box="l1">UrlPolicyTest：私网、端口、凭证拒绝</text>
+  <text x="56" y="694" font-size="13" fill="#3F6B50" data-box="l1">EventFormatterTest / 评测 checks：纯函数与检查逻辑</text>
+
+  <line x1="360" y1="266" x2="360" y2="244" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="360" y1="426" x2="360" y2="404" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="360" y1="586" x2="360" y2="564" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="da" x="720" y="110" width="240" height="190" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="736" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="da">测试替身三件套</text>
+  <text x="736" y="166" font-size="13" fill="#5A6270" data-box="da">FakeLlmPort：按队列返回</text>
+  <text x="736" y="190" font-size="13" fill="#5A6270" data-box="da">文本 / 工具调用 / 错误</text>
+  <text x="736" y="214" font-size="13" fill="#5A6270" data-box="da">FakeIdentityVerifier：token</text>
+  <text x="736" y="238" font-size="13" fill="#5A6270" data-box="da">原样作为 sub，invalid 拒绝</text>
+  <text x="736" y="262" font-size="13" fill="#5A6270" data-box="da">application-test.yml：远程</text>
+  <text x="736" y="286" font-size="13" fill="#5A6270" data-box="da">地址指向 127.0.0.1:1</text>
+
+  <rect id="db" x="720" y="330" width="240" height="170" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="736" y="358" font-size="14" font-weight="600" fill="#2B2F36" data-box="db">为什么不全用真实模型</text>
+  <text x="736" y="386" font-size="13" fill="#2B4A66" data-box="db">慢、贵、输出不可复现</text>
+  <text x="736" y="410" font-size="13" fill="#2B4A66" data-box="db">模型质量不是宿主编排</text>
+  <text x="736" y="434" font-size="13" fill="#2B4A66" data-box="db">假模型只验证工具顺序、</text>
+  <text x="736" y="458" font-size="13" fill="#2B4A66" data-box="db">事件、状态与失败路径</text>
+  <text x="736" y="482" font-size="13" fill="#2B4A66" data-box="db">真实行为交给 L4 抽样</text>
+
+  <rect id="dc" x="720" y="540" width="240" height="150" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="736" y="568" font-size="14" font-weight="600" fill="#2B2F36" data-box="dc">当前规模</text>
+  <text x="736" y="596" font-size="13" fill="#5E4A80" data-box="dc">28 个测试类 / 178 个 @Test</text>
+  <text x="736" y="620" font-size="13" fill="#5E4A80" data-box="dc">33 条评测样例</text>
+  <text x="736" y="644" font-size="13" fill="#5E4A80" data-box="dc">单元/契约/全栈不依赖外部服务</text>
+
+  <rect id="dd" x="720" y="720" width="240" height="100" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="736" y="748" font-size="14" font-weight="600" fill="#2B2F36" data-box="dd">一条命令</text>
+  <text x="736" y="776" font-size="13" fill="#3F6B50" data-box="dd">mvn -B test</text>
+  <text x="736" y="800" font-size="13" fill="#3F6B50" data-box="dd">引擎先在其工程 mvn install</text>
+
+  <text x="40" y="760" font-size="13" fill="#5A6270">向上：更慢、更贵、更接近真实；向下：更快、更确定、更容易定位。</text>
+  <text x="40" y="790" font-size="13" fill="#5A6270">四层不是替代关系：低层保证改代码不破坏既有行为，高层才回答“这个产品现在是否好用”。</text>
+</svg>

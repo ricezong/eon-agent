@@ -176,7 +176,7 @@ docker compose up -d
 ### 数据边界
 
 - 单实例；不要让两个 `eon-agent` 同时挂同一个数据目录。
-- SQLite schema 当前为 v3；本版本不提供迁移，旧数据目录请更换 `eon.storage.db_path` 或清空后再启动。
+- SQLite 缺表即建，不做 schema 版本管理；旧数据目录结构不兼容时请更换 `eon.storage.db_path` 或清空后再启动。
 - 工作区双根：`download/` 产出区（agent 读写）、`upload/` 用户输入区（agent 只读，宿主摄入写入）；路径带显式根前缀；`tool_results/` 由系统引用读取。
 - 备份应覆盖 `home` 整个目录，而不是只备份 `eon.db`。
 
@@ -192,7 +192,7 @@ docker compose exec eon-agent ls /app/home/workspace/sessions
 curl http://127.0.0.1:8080/api/v1/health
 ```
 
-- 健康接口公开，返回 `UP` / `DEGRADED`、DB、磁盘和 schema 版本。
+- 健康接口公开，返回 `UP` / `DEGRADED`、DB 与磁盘状态。
 - 默认并发限制：全局 8 个 turn；超限返回 429，属于预期行为。
 - Docker 日志已限制为单文件 20 MB、保留 5 个，避免长期增长。
 
@@ -230,7 +230,7 @@ docker tag eon-agent:1.0.0 eon-agent:previous
 | 容器写入失败 | 命名卷权限异常；检查 `docker compose exec eon-agent id` 和 `/app/home` 属主 |
 | 构建报 `COPY ... no such file` | `deploy/` 下没有 jar；本机 `mvn -B package` 后上传到该目录 |
 | 启动报类缺失或版本不符 | jar 与 `Dockerfile` 的 `JAR_FILE` 不一致；确认文件名或传 `--build-arg` |
-| 启动日志提示 schema 不兼容 | 数据目录是旧版本；备份后迁移或清空 |
+| 启动或查询报缺表/缺列 | 数据目录来自旧结构；备份后清空或更换 `eon.storage.db_path` |
 
 ## 11. 生产检查清单
 

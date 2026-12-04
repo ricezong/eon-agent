@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900" role="img" aria-labelledby="title desc">
+  <title id="title">图 16-3：单实例部署——一个容器、一个数据卷、四个外部依赖</title>
+  <desc id="desc">构建在打包机完成，服务器只运行 jar；请求经网关进入 eon-agent 容器，数据全部落在 /app/home 卷；容器依赖 eon-scan、模型服务、搜索上游与 reader 书源；底部列出单实例、schema 与健康检查的边界。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="900" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 16-3：单实例部署——一个容器、一个数据卷、四个外部依赖</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">构建在打包机完成，服务器只运行 jar；数据全部落在 /app/home，备份就是停容器、打包卷</text>
+
+  <rect id="b1" x="40" y="110" width="200" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="b1">① 打包机</text>
+  <text x="56" y="166" font-size="13" fill="#3F6B50" data-box="b1">mvn -B package</text>
+  <text x="56" y="190" font-size="13" fill="#3F6B50" data-box="b1">引擎先 mvn install</text>
+  <text x="56" y="214" font-size="13" fill="#3F6B50" data-box="b1">产物在 target/</text>
+
+  <rect id="b2" x="280" y="110" width="220" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="296" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="b2">② 上传到 deploy/</text>
+  <text x="296" y="166" font-size="13" fill="#3F6B50" data-box="b2">Dockerfile 引用 JAR_FILE</text>
+  <text x="296" y="190" font-size="13" fill="#3F6B50" data-box="b2">默认 eon-agent-1.0.0.jar</text>
+  <text x="296" y="214" font-size="13" fill="#3F6B50" data-box="b2">镜像不含前端产物</text>
+
+  <rect id="b3" x="540" y="110" width="200" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="556" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="b3">③ 构建镜像</text>
+  <text x="556" y="166" font-size="13" fill="#3F6B50" data-box="b3">temurin:17-jre-alpine</text>
+  <text x="556" y="190" font-size="13" fill="#3F6B50" data-box="b3">非 root 用户 eon</text>
+  <text x="556" y="214" font-size="13" fill="#3F6B50" data-box="b3">healthcheck 内置</text>
+
+  <rect id="b4" x="780" y="110" width="180" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="796" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="b4">④ 启动</text>
+  <text x="796" y="166" font-size="13" fill="#3F6B50" data-box="b4">docker compose up</text>
+  <text x="796" y="190" font-size="13" fill="#3F6B50" data-box="b4">env_file: .env</text>
+  <text x="796" y="214" font-size="13" fill="#3F6B50" data-box="b4">端口 8080:8080</text>
+
+  <line x1="240" y1="165" x2="280" y2="165" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="500" y1="165" x2="540" y2="165" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="740" y1="165" x2="780" y2="165" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="r1" x="40" y="280" width="170" height="120" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="308" font-size="14" font-weight="600" fill="#2B2F36" data-box="r1">客户端</text>
+  <text x="56" y="336" font-size="13" fill="#5A6270" data-box="r1">浏览器 / curl</text>
+  <text x="56" y="360" font-size="13" fill="#5A6270" data-box="r1">Bearer token</text>
+  <text x="56" y="384" font-size="13" fill="#5A6270" data-box="r1">同源反代访问</text>
+
+  <rect id="r2" x="250" y="280" width="190" height="120" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="266" y="308" font-size="14" font-weight="600" fill="#2B2F36" data-box="r2">网关 / 反向代理</text>
+  <text x="266" y="336" font-size="13" fill="#5A6270" data-box="r2">终止 HTTPS</text>
+  <text x="266" y="360" font-size="13" fill="#5A6270" data-box="r2">SSE 关闭缓冲</text>
+  <text x="266" y="384" font-size="13" fill="#5A6270" data-box="r2">只暴露 443</text>
+
+  <rect id="r3" x="480" y="280" width="260" height="200" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="496" y="308" font-size="14" font-weight="600" fill="#2B2F36" data-box="r3">eon-agent 容器</text>
+  <text x="496" y="336" font-size="13" fill="#2B4A66" data-box="r3">Spring Boot :8080</text>
+  <text x="496" y="360" font-size="13" fill="#2B4A66" data-box="r3">单实例，不水平扩容</text>
+  <text x="496" y="384" font-size="13" fill="#2B4A66" data-box="r3">MaxRAMPercentage=75</text>
+  <text x="496" y="408" font-size="13" fill="#2B4A66" data-box="r3">healthcheck 每 30s</text>
+  <text x="496" y="432" font-size="13" fill="#2B4A66" data-box="r3">stop_grace_period 45s</text>
+  <text x="496" y="456" font-size="13" fill="#2B4A66" data-box="r3">JRE 17 Alpine</text>
+
+  <rect id="r4" x="780" y="280" width="180" height="200" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="796" y="308" font-size="14" font-weight="600" fill="#2B2F36" data-box="r4">/app/home 卷</text>
+  <text x="796" y="336" font-size="13" fill="#5E4A80" data-box="r4">sessions/eon.db</text>
+  <text x="796" y="360" font-size="13" fill="#5E4A80" data-box="r4">transcript.jsonl</text>
+  <text x="796" y="384" font-size="13" fill="#5E4A80" data-box="r4">state.json</text>
+  <text x="796" y="408" font-size="13" fill="#5E4A80" data-box="r4">download/ upload/</text>
+  <text x="796" y="432" font-size="13" fill="#5E4A80" data-box="r4">memories/&lt;sub&gt;/</text>
+  <text x="796" y="456" font-size="13" fill="#5E4A80" data-box="r4">备份 = 停容器打包</text>
+
+  <line x1="210" y1="340" x2="250" y2="340" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="440" y1="340" x2="480" y2="340" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="740" y1="340" x2="780" y2="340" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <path d="M 610 480 V 510" fill="none" stroke="#8A919C" stroke-width="1.5"/>
+  <path d="M 145 510 H 860" fill="none" stroke="#8A919C" stroke-width="1.5"/>
+  <line x1="145" y1="510" x2="145" y2="540" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="385" y1="510" x2="385" y2="540" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="625" y1="510" x2="625" y2="540" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="860" y1="510" x2="860" y2="540" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="e1" x="40" y="540" width="210" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="568" font-size="14" font-weight="600" fill="#2B2F36" data-box="e1">eon-scan</text>
+  <text x="56" y="596" font-size="13" fill="#3F6B50" data-box="e1">/api/auth/identity</text>
+  <text x="56" y="620" font-size="13" fill="#3F6B50" data-box="e1">/verify 验签</text>
+  <text x="56" y="644" font-size="13" fill="#3F6B50" data-box="e1">失败或不可达即拒绝</text>
+
+  <rect id="e2" x="280" y="540" width="210" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="296" y="568" font-size="14" font-weight="600" fill="#2B2F36" data-box="e2">模型服务</text>
+  <text x="296" y="596" font-size="13" fill="#3F6B50" data-box="e2">OpenAI 兼容 /v1</text>
+  <text x="296" y="620" font-size="13" fill="#3F6B50" data-box="e2">流式输出</text>
+  <text x="296" y="644" font-size="13" fill="#3F6B50" data-box="e2">超时与断流按失败收尾</text>
+
+  <rect id="e3" x="520" y="540" width="210" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="536" y="568" font-size="14" font-weight="600" fill="#2B2F36" data-box="e3">Tavily / 百度</text>
+  <text x="536" y="596" font-size="13" fill="#3F6B50" data-box="e3">web_search 上游</text>
+  <text x="536" y="620" font-size="13" fill="#3F6B50" data-box="e3">境外可走代理</text>
+  <text x="536" y="644" font-size="13" fill="#3F6B50" data-box="e3">结果随外部变化</text>
+
+  <rect id="e4" x="760" y="540" width="200" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="776" y="568" font-size="14" font-weight="600" fill="#2B2F36" data-box="e4">reader 书源</text>
+  <text x="776" y="596" font-size="13" fill="#3F6B50" data-box="e4">第三方站点</text>
+  <text x="776" y="620" font-size="13" fill="#3F6B50" data-box="e4">源失效会缺条目</text>
+  <text x="776" y="644" font-size="13" fill="#3F6B50" data-box="e4">不经过检索代理</text>
+
+  <rect id="c1" x="40" y="700" width="300" height="150" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="728" font-size="14" font-weight="600" fill="#2B2F36" data-box="c1">单实例约束</text>
+  <text x="56" y="756" font-size="13" fill="#8A4B22" data-box="c1">SSE、会话缓存、SQLite</text>
+  <text x="56" y="780" font-size="13" fill="#8A4B22" data-box="c1">都在本机，不能多副本</text>
+  <text x="56" y="804" font-size="13" fill="#8A4B22" data-box="c1">重启会中断所有事件流</text>
+
+  <rect id="c2" x="360" y="700" width="300" height="150" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="376" y="728" font-size="14" font-weight="600" fill="#2B2F36" data-box="c2">schema 没有版本机制</text>
+  <text x="376" y="756" font-size="13" fill="#8A4B22" data-box="c2">启动先 DROP schema_version</text>
+  <text x="376" y="780" font-size="13" fill="#8A4B22" data-box="c2">其余表 CREATE IF NOT EXISTS</text>
+  <text x="376" y="804" font-size="13" fill="#8A4B22" data-box="c2">旧目录不保证兼容</text>
+
+  <rect id="c3" x="680" y="700" width="280" height="150" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="696" y="728" font-size="14" font-weight="600" fill="#2B2F36" data-box="c3">健康检查的盲区</text>
+  <text x="696" y="756" font-size="13" fill="#8A4B22" data-box="c3">GET /health 恒 200</text>
+  <text x="696" y="780" font-size="13" fill="#8A4B22" data-box="c3">DEGRADED 也满足 curl</text>
+  <text x="696" y="804" font-size="13" fill="#8A4B22" data-box="c3">要看响应体 status</text>
+</svg>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-labelledby="t d">
+  <title id="t">图 3-1：包地图与规模</title>
+  <desc id="d">109 个主代码文件按职责分为四组：入口与传输、会话与工具、治理、基座与装配；每组标注文件数与行数。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="700" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">包地图：109 个文件，四组职责</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">括号内为「文件数 / 行数」；行数含空行与注释，统计口径为 src/main/java</text>
+
+  <rect id="g1" class="node" x="60" y="110" width="410" height="250" rx="16" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="84" y="146" font-size="15" font-weight="600" fill="#2B2F36" data-box="g1">入口与传输</text>
+  <text x="84" y="178" font-size="13" fill="#5A6270" data-box="g1">chat（16 / 720）：受理、steer、指令、上传</text>
+  <text x="84" y="204" font-size="13" fill="#5A6270" data-box="g1">sse（6 / 781）：通道、泵、格式化、宿主事件</text>
+  <text x="84" y="230" font-size="13" fill="#5A6270" data-box="g1">monitor（4 / 264）：任务投影与后管视图</text>
+  <text x="84" y="256" font-size="13" fill="#5A6270" data-box="g1">file（6 / 307）：工作区浏览、预览、原文件</text>
+  <text x="84" y="296" font-size="13" fill="#5A6270" data-box="g1">共同点：面向 HTTP，负责协议转换与入口校验</text>
+  <text x="84" y="322" font-size="13" fill="#5A6270" data-box="g1">不在这里写业务规则，规则下沉到能力层</text>
+
+  <rect id="g2" class="node" x="530" y="110" width="410" height="250" rx="16" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="554" y="146" font-size="15" font-weight="600" fill="#2B2F36" data-box="g2">会话与工具</text>
+  <text x="554" y="178" font-size="13" fill="#3F6B50" data-box="g2">session（8 / 328）：会话服务、守卫、分页 DTO</text>
+  <text x="554" y="204" font-size="13" fill="#3F6B50" data-box="g2">tool（19 / 2,845）：web / fs / media / agent</text>
+  <text x="554" y="230" font-size="13" fill="#3F6B50" data-box="g2">search（4 / 273）：Tavily 与百度千帆适配</text>
+  <text x="554" y="256" font-size="13" fill="#3F6B50" data-box="g2">reader（2 / 287）：书源搜索与打分</text>
+  <text x="554" y="282" font-size="13" fill="#3F6B50" data-box="g2">memory（4 / 222）：跨会话记忆读写</text>
+  <text x="554" y="322" font-size="13" fill="#3F6B50" data-box="g2">共同点：实现具体能力，可被引擎直接调度</text>
+
+  <rect id="g3" class="node" x="60" y="400" width="410" height="250" rx="16" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="84" y="436" font-size="15" font-weight="600" fill="#2B2F36" data-box="g3">治理与横切</text>
+  <text x="84" y="468" font-size="13" fill="#5E4A80" data-box="g3">quota（11 / 686）：账本、钩子、后管接口</text>
+  <text x="84" y="494" font-size="13" fill="#5E4A80" data-box="g3">interaction（2 / 162）：提问通道、审批服务</text>
+  <text x="84" y="520" font-size="13" fill="#5E4A80" data-box="g3">identity（2 / 154）：远程验签与缓存</text>
+  <text x="84" y="560" font-size="13" fill="#5E4A80" data-box="g3">共同点：不产生内容，只决定「能不能做」</text>
+  <text x="84" y="586" font-size="13" fill="#5E4A80" data-box="g3">通过端口、钩子、过滤器接入主链</text>
+  <text x="84" y="612" font-size="13" fill="#5E4A80" data-box="g3">失败策略统一 fail-closed</text>
+
+  <rect id="g4" class="node" x="530" y="400" width="410" height="250" rx="16" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="554" y="436" font-size="15" font-weight="600" fill="#2B2F36" data-box="g4">基座与装配</text>
+  <text x="554" y="468" font-size="13" fill="#8A4B22" data-box="g4">storage（7 / 725）：SQLite、JSONL、工作区、工件</text>
+  <text x="554" y="494" font-size="13" fill="#8A4B22" data-box="g4">web（7 / 349）：过滤器、异常、健康检查</text>
+  <text x="554" y="520" font-size="13" fill="#8A4B22" data-box="g4">config（4 / 309）：参数绑定</text>
+  <text x="554" y="546" font-size="13" fill="#8A4B22" data-box="g4">llm（1 / 710）：OpenAI 兼容客户端</text>
+  <text x="554" y="572" font-size="13" fill="#8A4B22" data-box="g4">runtime（5 / 361）：引擎装配、许可、分节</text>
+  <text x="554" y="612" font-size="13" fill="#8A4B22" data-box="g4">共同点：被上层依赖，不反向依赖业务</text>
+
+  <text x="60" y="676" font-size="13" fill="#5A6270">规模最大的三个包是 tool/fs（998 行）、tool/media（809 行）、sse（781 行）；最大单类为 OpenAiLlmClient（710 行）。</text>
+</svg>

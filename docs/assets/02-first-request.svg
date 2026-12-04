@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="t d">
+  <title id="t">图 2-2：第一个会话的四步调用</title>
+  <desc id="d">健康检查、上传附件、按引用发起对话、订阅 SSE 四步；每步给出可直接替换的 curl 形式与关键响应字段。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">第一个会话：四步调用</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">所有受保护请求都带 Authorization；事件流必须用能读到原始字节的客户端，浏览器端用 fetch</text>
+
+  <rect id="p1" class="node" x="60" y="110" width="880" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="84" y="138" font-size="15" font-weight="600" fill="#2B2F36" data-box="p1">① 健康检查与变量</text>
+  <text x="84" y="166" font-size="13" class="code" fill="#3F6B50" data-box="p1">export BASE=http://localhost:8080/api/v1</text>
+  <text x="84" y="190" font-size="13" class="code" fill="#3F6B50" data-box="p1">export TOKEN=&lt;eon-scan 签发的身份 token&gt;</text>
+  <text x="84" y="214" font-size="13" class="code" fill="#3F6B50" data-box="p1">curl -s $BASE/health    # {"status":"UP","db":"UP","disk":"UP"}</text>
+
+  <path class="flow" d="M 500 250 V 268" marker-end="url(#arrow)"/>
+
+  <rect id="p2" class="node" x="60" y="270" width="880" height="140" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="84" y="298" font-size="15" font-weight="600" fill="#2B2F36" data-box="p2">② 上传附件（可选）</text>
+  <text x="84" y="326" font-size="13" class="code" fill="#5A6270" data-box="p2">curl -s -H "Authorization: Bearer $TOKEN" \</text>
+  <text x="84" y="350" font-size="13" class="code" fill="#5A6270" data-box="p2">  -F "file=@report.pdf" $BASE/uploads</text>
+  <text x="84" y="374" font-size="13" class="code" fill="#5A6270" data-box="p2"># {"session_id":"...","path":"upload/...pdf","kind":"file","size":12345}</text>
+
+  <path class="flow" d="M 500 410 V 428" marker-end="url(#arrow)"/>
+
+  <rect id="p3" class="node" x="60" y="430" width="880" height="140" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="84" y="458" font-size="15" font-weight="600" fill="#2B2F36" data-box="p3">③ 按引用发起对话</text>
+  <text x="84" y="486" font-size="13" class="code" fill="#5E4A80" data-box="p3">curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \</text>
+  <text x="84" y="510" font-size="13" class="code" fill="#5E4A80" data-box="p3">  -d '{"message":"整理成报告","session_id":"...","uploads":["upload/...pdf"]}' \</text>
+  <text x="84" y="534" font-size="13" class="code" fill="#5E4A80" data-box="p3">  $BASE/chat    # 202 {"session_id":"...","stream_url":"...","title":"整理成报告"}</text>
+
+  <path class="flow" d="M 500 570 V 588" marker-end="url(#arrow)"/>
+
+  <rect id="p4" class="node" x="60" y="590" width="880" height="140" rx="14" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="84" y="618" font-size="15" font-weight="600" fill="#2B2F36" data-box="p4">④ 订阅事件</text>
+  <text x="84" y="646" font-size="13" class="code" fill="#8A4B22" data-box="p4">curl -N -H "Authorization: Bearer $TOKEN" -H "Accept: text/event-stream" \</text>
+  <text x="84" y="670" font-size="13" class="code" fill="#8A4B22" data-box="p4">  $BASE/sessions/$SID/events</text>
+  <text x="84" y="694" font-size="13" class="code" fill="#8A4B22" data-box="p4">data: {"v":1,"type":"run_started","session_id":"...","timestamp":"..."}</text>
+
+  <text x="60" y="770" font-size="13" fill="#5A6270">纯文字对话可跳过第②步；纯附件对话把 message 留空。事件流断线后用 Last-Event-ID 请求头续传。</text>
+</svg>

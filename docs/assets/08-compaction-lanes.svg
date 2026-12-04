@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850" role="img" aria-labelledby="title desc">
+  <title id="title">图 8-3：四条压缩触发路径与摘要事务</title>
+  <desc id="desc">AUTO、MANUAL、REACTIVE 三条路径走五步摘要事务，MICRO 只按工具策略掩码旧结果；右侧展示熔断、定区间、分段摘要、回收与落盘。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="850" fill="#FBFCFD"/>
+
+  <text x="40" y="48" font-size="20" font-weight="600" fill="#2B2F36">图 8-3：四条压缩触发路径与摘要事务</text>
+  <text x="40" y="74" font-size="13" fill="#5A6270">CompactionTrigger 统一表达 AUTO / MANUAL / REACTIVE / MICRO；只有前三条会生成摘要</text>
+
+  <!-- 左：触发路径 -->
+  <rect id="hL" class="cell" x="40" y="104" width="560" height="34" rx="12" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="54" y="126" font-size="14" font-weight="600" fill="#2B4A66" data-box="hL">四条触发路径（CompactionTrigger）</text>
+
+  <rect id="c1" class="node" x="40" y="150" width="560" height="100" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="176" font-size="14" font-weight="600" fill="#2B2F36" data-box="c1">AUTO：组装时按阈值判档</text>
+  <text x="54" y="198" font-size="13" fill="#5A6270" data-box="c1">触发：估量 ≥ 368,600；≥ 40,000 先做 MICRO</text>
+  <text x="54" y="220" font-size="13" fill="#5A6270" data-box="c1">动作：先掩码旧工具结果，仍超阈值则摘要 + 回收</text>
+  <text x="54" y="242" font-size="13" fill="#5A6270" data-box="c1">状态：推进 CompactionState，成功即落盘快照</text>
+
+  <rect id="c2" class="node" x="40" y="264" width="560" height="100" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="54" y="290" font-size="14" font-weight="600" fill="#2B2F36" data-box="c2">MANUAL：用户 compact 命令</text>
+  <text x="54" y="312" font-size="13" fill="#3F6B50" data-box="c2">触发：聊天页手动触发压缩</text>
+  <text x="54" y="334" font-size="13" fill="#3F6B50" data-box="c2">动作：跳过判档，直接摘要 + 回收</text>
+  <text x="54" y="356" font-size="13" fill="#3F6B50" data-box="c2">状态：同上，水位与摘要一起推进</text>
+
+  <rect id="c3" class="node" x="40" y="378" width="560" height="100" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="54" y="404" font-size="14" font-weight="600" fill="#2B2F36" data-box="c3">REACTIVE：模型报上下文超长</text>
+  <text x="54" y="426" font-size="13" fill="#5E4A80" data-box="c3">触发：prompt-too-long（适配器加前缀）</text>
+  <text x="54" y="448" font-size="13" fill="#5E4A80" data-box="c3">动作：强制摘要一次，重组装后只重试一次</text>
+  <text x="54" y="470" font-size="13" fill="#5E4A80" data-box="c3">状态：同上；再次超长则 ERROR 收尾</text>
+
+  <rect id="c4" class="node" x="40" y="492" width="560" height="100" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="54" y="518" font-size="14" font-weight="600" fill="#2B2F36" data-box="c4">MICRO：廉价降级，不生成摘要</text>
+  <text x="54" y="540" font-size="13" fill="#8A4B22" data-box="c4">触发：估量 ≥ 40,000（自动判档内）</text>
+  <text x="54" y="562" font-size="13" fill="#8A4B22" data-box="c4">动作：只掩码保护区外的旧工具结果</text>
+  <text x="54" y="584" font-size="13" fill="#8A4B22" data-box="c4">状态：不改 CompactionState，不落盘</text>
+
+  <!-- 右：摘要事务 -->
+  <rect id="hR" class="cell" x="650" y="104" width="310" height="34" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="664" y="126" font-size="14" font-weight="600" fill="#5E4A80" data-box="hR">摘要事务五步</text>
+
+  <rect id="s1" class="node" x="650" y="150" width="310" height="76" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="664" y="174" font-size="14" font-weight="600" fill="#2B2F36" data-box="s1">① 熔断闸门</text>
+  <text x="664" y="196" font-size="13" fill="#5E4A80" data-box="s1">连续失败 3 次熔断</text>
+  <text x="664" y="216" font-size="13" fill="#5E4A80" data-box="s1">half-open 每 3 次放行试探</text>
+
+  <rect id="s2" class="node" x="650" y="240" width="310" height="76" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="664" y="264" font-size="14" font-weight="600" fill="#2B2F36" data-box="s2">② 定摘要区间</text>
+  <text x="664" y="286" font-size="13" fill="#5E4A80" data-box="s2">guardStart = 倒数第 12 块</text>
+  <text x="664" y="306" font-size="13" fill="#5E4A80" data-box="s2">水位 = guardStart − 1</text>
+
+  <rect id="s3" class="node" x="650" y="330" width="310" height="76" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="664" y="354" font-size="14" font-weight="600" fill="#2B2F36" data-box="s3">③ 分段生成摘要</text>
+  <text x="664" y="376" font-size="13" fill="#5E4A80" data-box="s3">转录 [fromSeq, guardStart−1]</text>
+  <text x="664" y="396" font-size="13" fill="#5E4A80" data-box="s3">按 200k 字符分段，九段输出</text>
+
+  <rect id="s4" class="node" x="650" y="420" width="310" height="76" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="664" y="444" font-size="14" font-weight="600" fill="#2B2F36" data-box="s4">④ 回收窗口</text>
+  <text x="664" y="466" font-size="13" fill="#5E4A80" data-box="s4">removeBeforeSeq(guardStart)</text>
+  <text x="664" y="486" font-size="13" fill="#5E4A80" data-box="s4">保护区 12 块不动</text>
+
+  <rect id="s5" class="node" x="650" y="510" width="310" height="76" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="664" y="534" font-size="14" font-weight="600" fill="#2B2F36" data-box="s5">⑤ 推进并落盘</text>
+  <text x="664" y="556" font-size="13" fill="#5E4A80" data-box="s5">setCompaction → snapshot</text>
+  <text x="664" y="576" font-size="13" fill="#5E4A80" data-box="s5">快照失败仅告警，不回滚</text>
+
+  <path class="flow" d="M 805 226 L 805 238" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 805 316 L 805 328" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 805 406 L 805 418" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 805 496 L 805 508" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 底：MICRO 策略 -->
+  <rect id="hM" class="cell" x="40" y="620" width="920" height="34" rx="12" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="54" y="642" font-size="14" font-weight="600" fill="#8A4B22" data-box="hM">MICRO 掩码策略（按工具类型）</text>
+
+  <rect id="k1" class="node" x="40" y="666" width="300" height="92" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="692" font-size="14" font-weight="600" fill="#2B2F36" data-box="k1">REPLAY（READ + 可重取）</text>
+  <text x="54" y="714" font-size="13" fill="#5A6270" data-box="k1">替换为工具名 + 参数占位符</text>
+  <text x="54" y="736" font-size="13" fill="#5A6270" data-box="k1">不落盘，模型可重新调用取回</text>
+
+  <rect id="k2" class="node" x="360" y="666" width="300" height="92" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="374" y="692" font-size="14" font-weight="600" fill="#2B2F36" data-box="k2">SPILL（其余工具）</text>
+  <text x="374" y="714" font-size="13" fill="#5E4A80" data-box="k2">原文落盘，占位符指向 refId</text>
+  <text x="374" y="736" font-size="13" fill="#5E4A80" data-box="k2">已 spill 的结果跳过，避免覆盖</text>
+
+  <rect id="k3" class="node" x="680" y="666" width="300" height="92" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="694" y="692" font-size="14" font-weight="600" fill="#2B2F36" data-box="k3">SKIP（READ 不可重取）</text>
+  <text x="694" y="714" font-size="13" fill="#5A6270" data-box="k3">结果保持原文</text>
+  <text x="694" y="736" font-size="13" fill="#5A6270" data-box="k3">不掩码、不落盘</text>
+
+  <text x="40" y="798" font-size="13" fill="#5A6270">掩码只作用内存窗口；转录 append-only 保留原文，窗口被回收后仍可从转录重放。</text>
+  <text x="40" y="822" font-size="13" fill="#5A6270">摘要成功顺带生成 ≤150 字回顾；回顾失败保留旧值，不影响压缩事务。</text>
+</svg>

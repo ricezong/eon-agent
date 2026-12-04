@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 820" width="1000" height="820" role="img" aria-labelledby="title desc">
+  <title id="title">图 9-3：工作区沙箱与文件类工具</title>
+  <desc id="desc">每个会话一个工作区根目录，download/ 可写、upload/ 只读、tool_results/ 通过虚拟引用读取；右侧列出读取、写入、下载、解压四个工具的边界；底部为原子写入的五道检查。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="820" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 9-3：工作区沙箱与文件类工具</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">每个会话一个根目录；download/ 可写、upload/ 只读；写入统一临时文件加原子移动</text>
+
+  <!-- left tree -->
+  <rect id="tree" x="40" y="110" width="300" height="520" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="tree">会话工作区（PathWorkspace）</text>
+
+  <rect id="root" x="56" y="158" width="268" height="44" rx="10" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="68" y="186" font-size="13" font-weight="600" fill="#2B2F36" data-box="root">&lt;storage&gt;/&lt;sessionId&gt;/</text>
+
+  <rect id="dl" x="80" y="222" width="244" height="72" rx="10" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="92" y="245" font-size="13" font-weight="600" fill="#2B2F36" data-box="dl">download/</text>
+  <text x="92" y="266" font-size="13" fill="#5A6270" data-box="dl">agent 唯一可写区</text>
+  <text x="92" y="286" font-size="13" fill="#5A6270" data-box="dl">产出文件、解压目录</text>
+
+  <rect id="up" x="80" y="306" width="244" height="72" rx="10" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="92" y="329" font-size="13" font-weight="600" fill="#2B2F36" data-box="up">upload/</text>
+  <text x="92" y="350" font-size="13" fill="#5A6270" data-box="up">用户附件真相源</text>
+  <text x="92" y="370" font-size="13" fill="#5A6270" data-box="up">agent 只读，写入被拒</text>
+
+  <rect id="tr" x="80" y="390" width="244" height="72" rx="10" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="92" y="413" font-size="13" font-weight="600" fill="#2B2F36" data-box="tr">tool_results/</text>
+  <text x="92" y="434" font-size="13" fill="#5A6270" data-box="tr">引擎落盘的大结果</text>
+  <text x="92" y="454" font-size="13" fill="#5A6270" data-box="tr">只经 tool_result:// 读取</text>
+
+  <text x="56" y="500" font-size="13" fill="#3F6B50" data-box="tree">resolve()：前缀 + 真实路径双重越界检查</text>
+  <text x="56" y="524" font-size="13" fill="#3F6B50" data-box="tree">rejectSymlinkParents：拒绝符号链接</text>
+  <text x="56" y="548" font-size="13" fill="#3F6B50" data-box="tree">resolveIngest：宿主专用 upload/ 写入口</text>
+  <text x="56" y="580" font-size="13" fill="#5A6270" data-box="tree">只接受 download/ 或 upload/ 前缀</text>
+  <text x="56" y="604" font-size="13" fill="#5A6270" data-box="tree">绝对路径不能当普通文件打开</text>
+
+  <!-- right cards -->
+  <rect id="read" x="370" y="110" width="590" height="120" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="386" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="read">read_file · READ · 10s · 可重取</text>
+  <text x="386" y="160" font-size="13" fill="#2B4A66" data-box="read">行分页 offset/limit（limit ≤ 500）；单次结果 ≤ 64,000 字符</text>
+  <text x="386" y="182" font-size="13" fill="#2B4A66" data-box="read">文本后缀白名单；图片与压缩包明确拒绝；文件 ≤ 20MB</text>
+  <text x="386" y="204" font-size="13" fill="#2B4A66" data-box="read">tool_result:// 引用改为按字符分页，行号输出便于引用</text>
+
+  <rect id="write" x="370" y="242" width="590" height="108" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="386" y="268" font-size="14" font-weight="600" fill="#2B2F36" data-box="write">write_file · WRITE · inline · 审批</text>
+  <text x="386" y="292" font-size="13" fill="#8A4B22" data-box="write">路径必须带 download/ 前缀；内容 ≤ 1,000,000 字符</text>
+  <text x="386" y="314" font-size="13" fill="#8A4B22" data-box="write">临时文件 + ATOMIC_MOVE + REPLACE_EXISTING</text>
+  <text x="386" y="336" font-size="13" fill="#8A4B22" data-box="write">文件系统不支持原子移动时直接失败并清理临时文件</text>
+
+  <rect id="down" x="370" y="362" width="590" height="120" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="386" y="388" font-size="14" font-weight="600" fill="#2B2F36" data-box="down">download_file · WRITE · 900s · 审批</text>
+  <text x="386" y="412" font-size="13" fill="#8A4B22" data-box="down">UrlPolicy：http/https、无 userinfo、端口 80/443、公网地址</text>
+  <text x="386" y="434" font-size="13" fill="#8A4B22" data-box="down">重定向 ≤ 3；仅接受 200；文件 ≤ 100MB；UA Eon-Agent/1.0</text>
+  <text x="386" y="456" font-size="13" fill="#8A4B22" data-box="down">临时文件 + 原子移动，失败路径在 finally 清理</text>
+
+  <rect id="unzip" x="370" y="494" width="590" height="136" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="386" y="520" font-size="14" font-weight="600" fill="#2B2F36" data-box="unzip">unzip_file · WRITE · 300s · 审批</text>
+  <text x="386" y="544" font-size="13" fill="#8A4B22" data-box="unzip">条目 ≤ 2,000；单条 ≤ 100MB；总量 ≤ 500MB；压缩比 ≤ 1,000</text>
+  <text x="386" y="566" font-size="13" fill="#8A4B22" data-box="unzip">拒绝符号链接/硬链接、加密包与越界路径；失败清理半成品</text>
+  <text x="386" y="588" font-size="13" fill="#8A4B22" data-box="unzip">zip / tar / tar.gz / gz；文件名 UTF-8 ↔ GBK 回退</text>
+  <text x="386" y="610" font-size="13" fill="#8A4B22" data-box="unzip">list_only 只列条目；默认解到 download/&lt;包名&gt;</text>
+
+  <!-- bottom chain -->
+  <text x="40" y="650" font-size="14" font-weight="600" fill="#2B2F36">一次写入的五道检查</text>
+  <rect id="chain" x="40" y="660" width="920" height="86" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <rect id="k1" x="56" y="674" width="164" height="56" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="68" y="698" font-size="13" font-weight="600" fill="#2B2F36" data-box="k1">带 download/ 前缀</text>
+  <text x="68" y="718" font-size="13" fill="#5A6270" data-box="k1">相对路径契约</text>
+  <rect id="k2" x="232" y="674" width="164" height="56" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="244" y="698" font-size="13" font-weight="600" fill="#2B2F36" data-box="k2">边界与链接检查</text>
+  <text x="244" y="718" font-size="13" fill="#5A6270" data-box="k2">越界 / 符号链接</text>
+  <rect id="k3" x="408" y="674" width="164" height="56" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="420" y="698" font-size="13" font-weight="600" fill="#2B2F36" data-box="k3">写临时文件</text>
+  <text x="420" y="718" font-size="13" fill="#5A6270" data-box="k3">同目录 .eon-write</text>
+  <rect id="k4" x="584" y="674" width="164" height="56" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="596" y="698" font-size="13" font-weight="600" fill="#2B2F36" data-box="k4">ATOMIC_MOVE</text>
+  <text x="596" y="718" font-size="13" fill="#5A6270" data-box="k4">替换目标文件</text>
+  <rect id="k5" x="760" y="674" width="184" height="56" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="772" y="698" font-size="13" font-weight="600" fill="#2B2F36" data-box="k5">失败清理临时文件</text>
+  <text x="772" y="718" font-size="13" fill="#5A6270" data-box="k5">不留下半成品</text>
+
+  <text x="40" y="782" font-size="13" fill="#5A6270">文件工具的错误一律转成 ToolResult.failure 回填模型；工作区外的路径在执行前就被拒绝。</text>
+</svg>

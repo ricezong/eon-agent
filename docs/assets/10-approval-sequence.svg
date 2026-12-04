@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="1000" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">图 10-2：破坏性工具的一次审批往返</title>
+  <desc id="desc">从工具门禁判定 ASK，到 ApprovalService 挂起、SSE 推送审批请求、前端 POST 裁决、future 完成，最后回到门禁执行或拒绝。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="760" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 10-2：破坏性工具的一次审批往返</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">审批是阻塞在工具线程上的 future：前端批准才放行，超时、中断或异常一律按拒绝处理</text>
+
+  <rect id="s1" x="120" y="110" width="520" height="64" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="136" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="s1">① ToolExecutor#executeWithPermission</text>
+  <text x="136" y="158" font-size="13" fill="#2B4A66" data-box="s1">工具执行前先过权限策略</text>
+
+  <line x1="380" y1="174" x2="380" y2="200" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s2" x="120" y="200" width="520" height="64" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="136" y="226" font-size="14" font-weight="600" fill="#2B2F36" data-box="s2">② DefaultPermissionPolicy#decide</text>
+  <text x="136" y="248" font-size="13" fill="#8A4B22" data-box="s2">destructive=true 且未自动批准 → ASK</text>
+
+  <line x1="380" y1="264" x2="380" y2="290" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s3" x="120" y="290" width="520" height="64" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="136" y="316" font-size="14" font-weight="600" fill="#2B2F36" data-box="s3">③ AskChannel#gate → ApprovalService#approve</text>
+  <text x="136" y="338" font-size="13" fill="#5E4A80" data-box="s3">按 call.id 挂起；发 approval_requested</text>
+
+  <line x1="380" y1="354" x2="380" y2="380" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s4" x="120" y="380" width="520" height="64" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="136" y="406" font-size="14" font-weight="600" fill="#2B2F36" data-box="s4">④ 前端 POST /sessions/{id}/approvals/{callId}</text>
+  <text x="136" y="428" font-size="13" fill="#3F6B50" data-box="s4">body {allowed: true | false}</text>
+
+  <line x1="380" y1="444" x2="380" y2="470" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s5" x="120" y="470" width="520" height="64" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="136" y="496" font-size="14" font-weight="600" fill="#2B2F36" data-box="s5">⑤ ChatService#approve → ApprovalService#resolve</text>
+  <text x="136" y="518" font-size="13" fill="#5E4A80" data-box="s5">complete future；发 approval_resolved</text>
+
+  <line x1="380" y1="534" x2="380" y2="560" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s6" x="120" y="560" width="520" height="64" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="136" y="586" font-size="14" font-weight="600" fill="#2B2F36" data-box="s6">⑥ 回到门禁：ALLOW 执行；DENY → ToolResult.denied</text>
+  <text x="136" y="608" font-size="13" fill="#2B4A66" data-box="s6">结果回填 transcript，失败也是结果</text>
+
+  <!-- side panel -->
+  <rect id="alt" x="680" y="110" width="280" height="514" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="696" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="alt">旁路与失败</text>
+  <text x="696" y="166" font-size="13" fill="#5A6270" data-box="alt">审批超时 600s → deny</text>
+  <text x="696" y="196" font-size="13" fill="#5A6270" data-box="alt">调用被 interrupt → deny</text>
+  <text x="696" y="226" font-size="13" fill="#5A6270" data-box="alt">重复审批 → resolve=false</text>
+  <text x="696" y="256" font-size="13" fill="#5A6270" data-box="alt">跨会话 callId → 409</text>
+  <text x="696" y="286" font-size="13" fill="#5A6270" data-box="alt">no_pending_approval</text>
+  <text x="696" y="316" font-size="13" fill="#5A6270" data-box="alt">非本人会话 → 404</text>
+  <text x="696" y="346" font-size="13" fill="#5A6270" data-box="alt">session_not_found</text>
+  <text x="696" y="376" font-size="13" fill="#5A6270" data-box="alt">非 ALLOW → fail-closed</text>
+  <text x="696" y="406" font-size="13" fill="#5A6270" data-box="alt">autoApproveDestructive=false</text>
+  <text x="696" y="436" font-size="13" fill="#5A6270" data-box="alt">审批阻塞一个池线程</text>
+  <text x="696" y="480" font-size="13" fill="#3F6B50" data-box="alt">同批只读工具仍可并行</text>
+  <text x="696" y="510" font-size="13" fill="#3F6B50" data-box="alt">denied=true 计入拒绝数</text>
+  <text x="696" y="548" font-size="13" fill="#3F6B50" data-box="alt">审批与提问共用</text>
+  <text x="696" y="570" font-size="13" fill="#3F6B50" data-box="alt">interaction.timeout_seconds</text>
+  <text x="696" y="598" font-size="13" fill="#5A6270" data-box="alt">interrupt 会 cancel 同会话 pending</text>
+
+  <text x="40" y="680" font-size="13" fill="#5A6270">审批事件携带 call_id、工具名与解析后的 arguments；前端据此渲染“是否允许”对话框，而不是解析模型文本。</text>
+  <text x="40" y="708" font-size="13" fill="#5A6270">工具线程在 future 上等待，期间不占用模型请求；同一批里的只读工具可以继续并行执行。</text>
+</svg>

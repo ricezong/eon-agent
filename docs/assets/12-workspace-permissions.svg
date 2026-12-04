@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 12-2：工作区双根与写入口</title>
+  <desc id="desc">download/ 是 agent 产出区，upload/ 是宿主摄入的输入区，tool_results/ 只作虚拟引用；四个角色各有独立写入口，路径统一经过前缀、符号链接与 realpath 校验。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 12-2：工作区双根与写入口</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">download/ 可写产出，upload/ 只由宿主摄入；工具与接口都只能读 upload/，不能改用户的原始材料</text>
+
+  <rect id="root" x="40" y="110" width="450" height="420" rx="16" fill="#F7F9FB" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="root">sessions/&lt;sessionId&gt;/</text>
+
+  <rect id="dl" x="70" y="170" width="390" height="90" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="86" y="196" font-size="14" font-weight="600" fill="#2B2F36" data-box="dl">download/ 产出区</text>
+  <text x="86" y="220" font-size="13" fill="#3F6B50" data-box="dl">工具写 · 文件接口读 · 可下载</text>
+  <text x="86" y="244" font-size="13" fill="#3F6B50" data-box="dl">write_file / download_file / unzip</text>
+
+  <rect id="ul" x="70" y="280" width="390" height="90" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="86" y="306" font-size="14" font-weight="600" fill="#2B2F36" data-box="ul">upload/ 输入区</text>
+  <text x="86" y="330" font-size="13" fill="#5E4A80" data-box="ul">仅宿主摄入写（resolveIngest）</text>
+  <text x="86" y="354" font-size="13" fill="#5E4A80" data-box="ul">agent 工具只读 · 文件接口读</text>
+
+  <rect id="tr" x="70" y="390" width="390" height="70" rx="12" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="86" y="416" font-size="14" font-weight="600" fill="#2B2F36" data-box="tr">tool_results/ 虚拟区</text>
+  <text x="86" y="440" font-size="13" fill="#5A6270" data-box="tr">tool_result:// 虚拟引用，不作普通路径</text>
+
+  <text x="56" y="492" font-size="13" fill="#5A6270" data-box="root">transcript.jsonl / state.json：引擎私有，不出现在文件接口</text>
+  <text x="56" y="516" font-size="13" fill="#5A6270" data-box="root">eon.db 位于 base_dir 下，不属于单个会话目录</text>
+
+  <rect id="roles" x="520" y="110" width="440" height="420" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="536" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="roles">四个角色，四种权限</text>
+  <text x="536" y="170" font-size="13" fill="#2B4A66" data-box="roles">宿主摄入：resolveIngest 写 upload/</text>
+  <text x="536" y="196" font-size="13" fill="#2B4A66" data-box="roles">文件工具：resolveWritable 写 download/</text>
+  <text x="536" y="222" font-size="13" fill="#2B4A66" data-box="roles">下载工具：UrlPolicy 校验后写 download/</text>
+  <text x="536" y="248" font-size="13" fill="#2B4A66" data-box="roles">文件接口：只读双根（resolve）</text>
+  <text x="536" y="274" font-size="13" fill="#2B4A66" data-box="roles">agent 读 upload/ 允许，写一律拒绝</text>
+  <text x="536" y="300" font-size="13" fill="#2B4A66" data-box="roles">tool_result://：只做虚拟引用</text>
+  <text x="536" y="326" font-size="13" fill="#2B4A66" data-box="roles">transcript / state：引擎私有，不暴露</text>
+  <text x="536" y="352" font-size="13" fill="#2B4A66" data-box="roles">删除会话：整目录递归，失败只告警</text>
+
+  <rect id="checks" x="40" y="560" width="920" height="110" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="588" font-size="14" font-weight="600" fill="#2B2F36" data-box="checks">路径校验五步</text>
+  <text x="56" y="618" font-size="13" fill="#8A4B22" data-box="checks">① 前缀必须 download/ 或 upload/　② 拒绝绝对路径逃逸　③ 逐段拒绝符号链接</text>
+  <text x="56" y="642" font-size="13" fill="#8A4B22" data-box="checks">④ toRealPath 必须落在边界内　⑤ upload/ 对工具写入口直接拒绝</text>
+
+  <text x="40" y="720" font-size="13" fill="#5A6270">双根是契约而不是目录约定：所有工具与接口都只认这两个前缀，越界、虚拟前缀与符号链接在入口就被拒绝。</text>
+  <text x="40" y="748" font-size="13" fill="#5A6270">文件接口的 raw 端点同样要 Bearer 鉴权，所以前端是 fetch 字节转 objectURL，不能直接把 URL 塞进 img src。</text>
+</svg>

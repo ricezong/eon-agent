@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="t d">
+  <title id="t">图 5-1：会话状态机</title>
+  <desc id="d">IDLE 经 tryAcquire 进入 RUNNING；RUNNING 可被 requestInterrupt 推到 STOPPING；两者都在 run 结束时 release 回 IDLE；只有 IDLE 能被淘汰为 CLOSED，CLOSED 不可复用。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="620" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">会话状态机：四种状态与五条迁移</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">所有迁移在 Session 的同一把锁内完成；CLOSED 是淘汰终态，不可复活</text>
+
+  <rect id="idle" class="node" x="90" y="260" width="180" height="70" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="180" y="290" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="idle">IDLE</text>
+  <text x="180" y="312" font-size="13" fill="#333333" text-anchor="middle" data-box="idle">等待下一次 run</text>
+
+  <rect id="running" class="node" x="380" y="260" width="180" height="70" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="470" y="290" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="running">RUNNING</text>
+  <text x="470" y="312" font-size="13" fill="#5A6270" text-anchor="middle" data-box="running">模型与工具循环中</text>
+
+  <rect id="stopping" class="node" x="670" y="260" width="180" height="70" rx="14" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="760" y="290" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="stopping">STOPPING</text>
+  <text x="760" y="312" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="stopping">已广播取消，等待收尾</text>
+
+  <rect id="closed" class="node" x="90" y="470" width="180" height="70" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="180" y="500" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="closed">CLOSED</text>
+  <text x="180" y="522" font-size="13" fill="#333333" text-anchor="middle" data-box="closed">仅清内存，可重建</text>
+
+  <path class="flow" d="M 270 285 H 378" marker-end="url(#arrow)"/>
+  <text x="286" y="276" font-size="13" fill="#5A6270">tryAcquire</text>
+
+  <path class="flow" d="M 560 285 H 668" marker-end="url(#arrow)"/>
+  <text x="576" y="276" font-size="13" fill="#5A6270">requestInterrupt</text>
+
+  <path class="flow" d="M 760 260 V 180 H 200 V 258" marker-end="url(#arrow)"/>
+  <text x="782" y="172" font-size="13" fill="#5A6270">release（含中断收尾）</text>
+
+  <path class="flow" d="M 470 260 V 230 H 160 V 258" marker-end="url(#arrow)"/>
+  <text x="482" y="222" font-size="13" fill="#5A6270">release（正常结束）</text>
+
+  <path class="flow" d="M 180 330 V 468" marker-end="url(#arrow)"/>
+  <text x="196" y="404" font-size="13" fill="#5A6270">evictIfIdle：TTL 到期或显式淘汰</text>
+
+  <text x="60" y="580" font-size="13" fill="#5A6270">淘汰只清内存：transcript 与 state.json 不受影响，下一次 acquire 会重新加载并回到 IDLE。</text>
+</svg>

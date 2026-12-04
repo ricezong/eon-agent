@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 790" width="1000" height="790" role="img" aria-labelledby="t d">
+  <title id="t">图 6-2：主循环的宿主接入点</title>
+  <desc id="d">从受理、组装、模型、提交、工具到收尾六个阶段，分别对应宿主提供的端口、扩展与其实现类。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="790" fill="#FBFCFD"/>
+
+  <text x="48" y="48" font-size="20" font-weight="600" fill="#2B2F36">主循环的宿主接入点：每个阶段谁被调用</text>
+  <text x="48" y="74" font-size="13" fill="#5A6270">六段流程与端口 / 扩展的对应关系；左侧阶段色块沿用全书的语义配色</text>
+
+  <rect x="40" y="104" width="140" height="44" rx="10" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="110" y="131" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle">阶段</text>
+  <rect x="190" y="104" width="310" height="44" rx="10" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="345" y="131" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle">引擎动作 / 契约</text>
+  <rect x="510" y="104" width="450" height="44" rx="10" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="735" y="131" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle">宿主接入点（端口 → 实现）</text>
+
+  <rect id="r1" x="40" y="160" width="140" height="86" rx="12" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="190" font-size="14" font-weight="600" fill="#2B2F36" data-box="r1">受理</text>
+  <text x="54" y="212" font-size="13" fill="#5A6270" data-box="r1">run 提交</text>
+  <rect id="r1e" x="190" y="160" width="310" height="86" rx="12" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="204" y="186" font-size="13" fill="#333333" class="mono" data-box="r1e">AgentRuntime#run</text>
+  <text x="204" y="208" font-size="13" fill="#5A6270" data-box="r1e">tryAcquire → retime → submit</text>
+  <text x="204" y="230" font-size="13" fill="#5A6270" data-box="r1e">返回即受理，循环在后台跑</text>
+  <rect id="r1h" x="510" y="160" width="450" height="86" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="524" y="186" font-size="13" fill="#3F6B50" data-box="r1h">ChatService#submit：先抢 TurnPermit，再注册 SSE</text>
+  <text x="524" y="208" font-size="13" fill="#3F6B50" data-box="r1h">ChatService#chat 负责建会话、解析 uploads 引用</text>
+  <text x="524" y="230" font-size="13" fill="#3F6B50" data-box="r1h">202 响应携带 sessionId 与 streamUrl</text>
+
+  <rect id="r2" x="40" y="254" width="140" height="86" rx="12" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="284" font-size="14" font-weight="600" fill="#2B2F36" data-box="r2">组装</text>
+  <text x="54" y="306" font-size="13" fill="#5A6270" data-box="r2">每轮一次</text>
+  <rect id="r2e" x="190" y="254" width="310" height="86" rx="12" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="204" y="280" font-size="13" fill="#333333" class="mono" data-box="r2e">ContextAssembler#assemble</text>
+  <text x="204" y="302" font-size="13" fill="#5A6270" data-box="r2e">分节渲染 + 附件卡 + 工具描述</text>
+  <text x="204" y="324" font-size="13" fill="#5A6270" data-box="r2e">按需触发压缩，产出 LlmRequest</text>
+  <rect id="r2h" x="510" y="254" width="450" height="86" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="524" y="280" font-size="13" fill="#3F6B50" data-box="r2h">3 个 PromptSection：system / environment / memories</text>
+  <text x="524" y="302" font-size="13" fill="#3F6B50" data-box="r2h">UploadsAttachmentProvider：扫描 upload/ 生成附件卡</text>
+  <text x="524" y="324" font-size="13" fill="#3F6B50" data-box="r2h">Compaction：摘要写入快照，水位随状态持久化</text>
+
+  <rect id="r3" x="40" y="348" width="140" height="86" rx="12" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="378" font-size="14" font-weight="600" fill="#2B2F36" data-box="r3">模型</text>
+  <text x="54" y="400" font-size="13" fill="#5A6270" data-box="r3">流式一轮</text>
+  <rect id="r3e" x="190" y="348" width="310" height="86" rx="12" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="204" y="374" font-size="13" fill="#333333" class="mono" data-box="r3e">LlmPort#chat</text>
+  <text x="204" y="396" font-size="13" fill="#5A6270" data-box="r3e">回调桥接：增量转事件，聚合器收尾</text>
+  <text x="204" y="418" font-size="13" fill="#5A6270" data-box="r3e">超限 → 强制压缩一次后重试</text>
+  <rect id="r3h" x="510" y="348" width="450" height="86" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="524" y="374" font-size="13" fill="#3F6B50" data-box="r3h">OpenAiLlmClient#chat（LlmPort）</text>
+  <text x="524" y="396" font-size="13" fill="#3F6B50" data-box="r3h">订阅 Cancellation，流中断即收敛</text>
+  <text x="524" y="418" font-size="13" fill="#3F6B50" data-box="r3h">错误消息保留 context_length 语义供识别</text>
+
+  <rect id="r4" x="40" y="442" width="140" height="86" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="54" y="472" font-size="14" font-weight="600" fill="#2B2F36" data-box="r4">提交</text>
+  <text x="54" y="494" font-size="13" fill="#5E4A80" data-box="r4">落盘即可重放</text>
+  <rect id="r4e" x="190" y="442" width="310" height="86" rx="12" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="204" y="468" font-size="13" fill="#333333" class="mono" data-box="r4e">CommitGate#check</text>
+  <text x="204" y="490" font-size="13" fill="#5A6270" data-box="r4e">残缺调用截尾 + 补救提醒</text>
+  <text x="204" y="512" font-size="13" fill="#5A6270" data-box="r4e">assistant 消息 append + 入窗口</text>
+  <rect id="r4h" x="510" y="442" width="450" height="86" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="524" y="468" font-size="13" fill="#3F6B50" data-box="r4h">JsonlTranscript#append（TranscriptPort）</text>
+  <text x="524" y="490" font-size="13" fill="#3F6B50" data-box="r4h">每条消息一行，seq 会话内从 1 递增</text>
+  <text x="524" y="512" font-size="13" fill="#3F6B50" data-box="r4h">追加失败抛异常 → ERROR 收尾</text>
+
+  <rect id="r5" x="40" y="536" width="140" height="86" rx="12" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="54" y="566" font-size="14" font-weight="600" fill="#2B2F36" data-box="r5">工具</text>
+  <text x="54" y="588" font-size="13" fill="#8A4B22" data-box="r5">权限先行</text>
+  <rect id="r5e" x="190" y="536" width="310" height="86" rx="12" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="204" y="562" font-size="13" fill="#333333" class="mono" data-box="r5e">ToolExecutor#execute</text>
+  <text x="204" y="584" font-size="13" fill="#5A6270" data-box="r5e">快池 / 慢池并行，非安全工具串行</text>
+  <text x="204" y="606" font-size="13" fill="#5A6270" data-box="r5e">超时 / 拒绝 / 异常 → failure 结果</text>
+  <rect id="r5h" x="510" y="536" width="450" height="86" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="524" y="562" font-size="13" fill="#3F6B50" data-box="r5h">DefaultPermissionPolicy + AskChannel#gate</text>
+  <text x="524" y="584" font-size="13" fill="#3F6B50" data-box="r5h">13 个 Tool#execute；QuotaPreToolUseHook 先行</text>
+  <text x="524" y="606" font-size="13" fill="#3F6B50" data-box="r5h">结果经 ToolResultStore 截断 / spill</text>
+
+  <rect id="r6" x="40" y="630" width="140" height="86" rx="12" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="54" y="660" font-size="14" font-weight="600" fill="#2B2F36" data-box="r6">收尾</text>
+  <text x="54" y="682" font-size="13" fill="#5A6270" data-box="r6">唯一出口</text>
+  <rect id="r6e" x="190" y="630" width="310" height="86" rx="12" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="204" y="656" font-size="13" fill="#333333" class="mono" data-box="r6e">Loop#finish</text>
+  <text x="204" y="678" font-size="13" fill="#5A6270" data-box="r6e">snapshot → release → RunFinished</text>
+  <text x="204" y="700" font-size="13" fill="#5A6270" data-box="r6e">顺序不可换：订阅者须见 IDLE</text>
+  <rect id="r6h" x="510" y="630" width="450" height="86" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="524" y="656" font-size="13" fill="#3F6B50" data-box="r6h">JsonSnapshotStore#save（SnapshotPort）</text>
+  <text x="524" y="678" font-size="13" fill="#3F6B50" data-box="r6h">SpringEventBridge → SessionStreamRegistry</text>
+  <text x="524" y="700" font-size="13" fill="#3F6B50" data-box="r6h">RunFinished 转 SSE 终帧并关流</text>
+
+  <text x="48" y="756" font-size="13" fill="#5A6270">表中每个「宿主接入点」都是第 4 章端口表里的一个 Bean；主循环只认接口，不认实现。</text>
+  <text x="48" y="778" font-size="13" fill="#5A6270">工具行的顺序尤其重要：PreToolUse 钩子先于权限门禁，额度不足时不会弹出审批。</text>
+</svg>

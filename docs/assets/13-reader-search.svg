@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850" role="img" aria-labelledby="title desc">
+  <title id="title">图 13-3：阅读搜索的扇出与收敛——串行书源、总时限、部分结果</title>
+  <desc id="desc">小说/漫画搜索把关键词交给 ReaderSearchService，在单线程池里按书源顺序串行搜索，总时限内保留已得结果，再按匹配度排序、按书名与作者去重并截断。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="850" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 13-3：阅读搜索的扇出与收敛——串行书源、总时限、部分结果</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">reader-engine 全局缓存非线程安全，所有书源调用经单线程池串行；超时保留已得结果</text>
+
+  <rect id="tool" x="40" y="110" width="180" height="130" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="tool">① 媒体检索工具</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="tool">novel/comic_search</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="tool">keyword ≤100 字符</text>
+  <text x="56" y="212" font-size="13" fill="#3F6B50" data-box="tool">空白折叠成单空格</text>
+
+  <rect id="svc" x="250" y="110" width="240" height="160" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="266" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="svc">② ReaderSearchService</text>
+  <text x="266" y="160" font-size="13" fill="#2B4A66" data-box="svc">#search(keyword)</text>
+  <text x="266" y="184" font-size="13" fill="#2B4A66" data-box="svc">gateway.sources(comic)</text>
+  <text x="266" y="208" font-size="13" fill="#2B4A66" data-box="svc">无书源 → 空结果</text>
+  <text x="266" y="232" font-size="13" fill="#2B4A66" data-box="svc">初始化异常 → 包装</text>
+
+  <rect id="loop" x="520" y="110" width="210" height="160" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="536" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="loop">③ 逐源循环</text>
+  <text x="536" y="160" font-size="13" fill="#2B4A66" data-box="loop">剩余 = deadline − now</text>
+  <text x="536" y="184" font-size="13" fill="#2B4A66" data-box="loop">≤0 → timedOut</text>
+  <text x="536" y="208" font-size="13" fill="#2B4A66" data-box="loop">future.get(remaining)</text>
+  <text x="536" y="232" font-size="13" fill="#2B4A66" data-box="loop">只等剩余时间</text>
+
+  <rect id="pool" x="760" y="110" width="200" height="160" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="776" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="pool">④ 单线程池</text>
+  <text x="776" y="160" font-size="13" fill="#5A6270" data-box="pool">reader-search</text>
+  <text x="776" y="184" font-size="13" fill="#5A6270" data-box="pool">引擎缓存非线程安全</text>
+  <text x="776" y="208" font-size="13" fill="#5A6270" data-box="pool">超时 cancel(true)</text>
+  <text x="776" y="232" font-size="13" fill="#5A6270" data-box="pool">串行保护引擎状态</text>
+
+  <line x1="220" y1="180" x2="250" y2="180" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="490" y1="180" x2="520" y2="180" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="730" y1="180" x2="760" y2="180" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="sm3" class="group" x="40" y="320" width="920" height="150" rx="16" fill="#FFFFFF" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="56" y="348" font-size="14" font-weight="600" fill="#2B2F36" data-box="sm3">每个书源的结果三选一（异常不打断整体）</text>
+
+  <rect id="ok" x="60" y="370" width="270" height="80" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="76" y="396" font-size="14" font-weight="600" fill="#2B2F36" data-box="ok">成功：raw.addAll(hits)</text>
+  <text x="76" y="420" font-size="13" fill="#3F6B50" data-box="ok">结果进入待排序池</text>
+
+  <rect id="fail" x="360" y="370" width="270" height="80" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="376" y="396" font-size="14" font-weight="600" fill="#2B2F36" data-box="fail">失败：failed++</text>
+  <text x="376" y="420" font-size="13" fill="#8A4B22" data-box="fail">debug 日志，不中断</text>
+  <text x="376" y="444" font-size="13" fill="#8A4B22" data-box="fail">后续书源继续</text>
+
+  <rect id="to" x="660" y="370" width="280" height="80" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="676" y="396" font-size="14" font-weight="600" fill="#2B2F36" data-box="to">超时：timedOut = true</text>
+  <text x="676" y="420" font-size="13" fill="#8A4B22" data-box="to">future.cancel(true)</text>
+  <text x="676" y="444" font-size="13" fill="#8A4B22" data-box="to">break 出循环</text>
+
+  <path class="flow" d="M 285 470 V 520" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="merge" x="40" y="520" width="490" height="170" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="546" font-size="14" font-weight="600" fill="#2B2F36" data-box="merge">⑤ select：排序 → 去重 → 截断</text>
+  <text x="56" y="572" font-size="13" fill="#5E4A80" data-box="merge">过滤：空书名或空 bookUrl</text>
+  <text x="56" y="596" font-size="13" fill="#5E4A80" data-box="merge">score：精确0 / 前缀1 / 包含2 / 作者3 / 其他4</text>
+  <text x="56" y="620" font-size="13" fill="#5E4A80" data-box="merge">同分：书名更短优先，再按书源名</text>
+  <text x="56" y="644" font-size="13" fill="#5E4A80" data-box="merge">uniqueKey = name|author，保留首条</text>
+  <text x="56" y="668" font-size="13" fill="#5E4A80" data-box="merge">达到 maxResults 即停止收新条目</text>
+
+  <rect id="oc" x="560" y="520" width="230" height="170" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="576" y="546" font-size="14" font-weight="600" fill="#2B2F36" data-box="oc">⑥ SearchOutcome</text>
+  <text x="576" y="572" font-size="13" fill="#3F6B50" data-box="oc">items：去重后列表</text>
+  <text x="576" y="596" font-size="13" fill="#3F6B50" data-box="oc">sourceCount</text>
+  <text x="576" y="620" font-size="13" fill="#3F6B50" data-box="oc">failedSources / timedOut</text>
+  <text x="576" y="644" font-size="13" fill="#3F6B50" data-box="oc">elapsedMillis</text>
+  <text x="576" y="668" font-size="13" fill="#3F6B50" data-box="oc">供工具层判定失败语义</text>
+
+  <rect id="fail2" x="820" y="520" width="140" height="170" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="836" y="546" font-size="14" font-weight="600" fill="#2B2F36" data-box="fail2">failure() 判定</text>
+  <text x="836" y="572" font-size="13" fill="#8A4B22" data-box="fail2">无可用源</text>
+  <text x="836" y="596" font-size="13" fill="#8A4B22" data-box="fail2">全源失败</text>
+  <text x="836" y="620" font-size="13" fill="#8A4B22" data-box="fail2">超时空结果</text>
+  <text x="836" y="644" font-size="13" fill="#8A4B22" data-box="fail2">有结果 → null</text>
+  <text x="836" y="668" font-size="13" fill="#8A4B22" data-box="fail2">空结果 → 提示</text>
+
+  <line x1="530" y1="605" x2="560" y2="605" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="790" y1="605" x2="820" y2="605" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="trade" x="40" y="710" width="920" height="90" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="738" font-size="14" font-weight="600" fill="#2B2F36" data-box="trade">代价与收益</text>
+  <text x="56" y="762" font-size="13" fill="#5E4A80" data-box="trade">代价：慢源占满预算；不响应中断的引擎调用会让下一次搜索继续排队。</text>
+  <text x="56" y="786" font-size="13" fill="#5E4A80" data-box="trade">收益：部分结果可用，failedSources/timedOut 如实上报，失败原因不被说成“没搜到”。</text>
+
+  <text x="40" y="828" font-size="13" fill="#5A6270">阅读搜索没有缓存层：同一关键词重复搜索会重新访问所有书源；缓存要放在书源侧或另建索引。</text>
+</svg>

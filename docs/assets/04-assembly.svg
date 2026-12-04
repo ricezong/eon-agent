@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-labelledby="t d">
+  <title id="t">图 4-1：Spring 容器到 AgentRuntime 的装配</title>
+  <desc id="d">七个端口适配器由组件扫描进入容器，ToolRegistry 由 EngineBeans 提供；EngineAutoConfiguration 收集端口与可选扩展点，经 Builder 创建 AgentRuntime，并挂上 Spring 事件桥。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="640" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">装配：七个端口如何进入 AgentRuntime</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">宿主只负责提供 Bean；创建、校验与订阅由引擎的自动装配完成</text>
+
+  <rect id="left" class="node" x="50" y="120" width="300" height="330" rx="16" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="74" y="150" font-size="15" font-weight="600" fill="#2B2F36" data-box="left">端口适配器（宿主 Bean）</text>
+  <text x="74" y="184" font-size="13" class="mono" fill="#3F6B50" data-box="left">OpenAiLlmClient → LlmPort</text>
+  <text x="74" y="212" font-size="13" class="mono" fill="#3F6B50" data-box="left">JsonlTranscript → TranscriptPort</text>
+  <text x="74" y="240" font-size="13" class="mono" fill="#3F6B50" data-box="left">JsonSnapshotStore → SnapshotPort</text>
+  <text x="74" y="268" font-size="13" class="mono" fill="#3F6B50" data-box="left">ToolResultStore → 结果存储端口</text>
+  <text x="74" y="296" font-size="13" class="mono" fill="#3F6B50" data-box="left">PathWorkspace → Workspace</text>
+  <text x="74" y="324" font-size="13" class="mono" fill="#3F6B50" data-box="left">AskChannel → InteractionChannel</text>
+  <text x="74" y="352" font-size="13" class="mono" fill="#3F6B50" data-box="left">ToolRegistry → 引擎工具注册表</text>
+  <text x="74" y="396" font-size="13" fill="#3F6B50" data-box="left">全部由 @Component 或 @Bean 提供；</text>
+  <text x="74" y="418" font-size="13" fill="#3F6B50" data-box="left">缺任意一个，启动即失败。</text>
+
+  <path class="flow" d="M 350 285 H 378" marker-end="url(#arrow)"/>
+
+  <rect id="mid" class="node" x="380" y="120" width="240" height="330" rx="16" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="404" y="150" font-size="15" font-weight="600" fill="#2B2F36" data-box="mid">自动装配</text>
+  <text x="404" y="184" font-size="13" fill="#5A6270" data-box="mid">@ConditionalOnClass</text>
+  <text x="404" y="212" font-size="13" fill="#5A6270" data-box="mid">条件装配：缺省才创建</text>
+  <text x="404" y="240" font-size="13" fill="#5A6270" data-box="mid">agentRuntime(...)</text>
+  <text x="404" y="268" font-size="13" fill="#5A6270" data-box="mid">Builder 校验端口</text>
+  <text x="404" y="296" font-size="13" fill="#5A6270" data-box="mid">ObjectProvider 收集</text>
+  <text x="404" y="324" font-size="13" fill="#5A6270" data-box="mid">可选扩展点</text>
+  <text x="404" y="368" font-size="13" fill="#5A6270" data-box="mid">destroyMethod</text>
+  <text x="404" y="390" font-size="13" fill="#5A6270" data-box="mid">= shutdown</text>
+
+  <path class="flow" d="M 620 285 H 648" marker-end="url(#arrow)"/>
+
+  <rect id="right" class="node" x="650" y="120" width="300" height="330" rx="16" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="674" y="150" font-size="15" font-weight="600" fill="#2B2F36" data-box="right">AgentRuntime</text>
+  <text x="674" y="184" font-size="13" fill="#5E4A80" data-box="right">Loop / SessionManager</text>
+  <text x="674" y="212" font-size="13" fill="#5E4A80" data-box="right">ContextAssembler</text>
+  <text x="674" y="240" font-size="13" fill="#5E4A80" data-box="right">CompactionManager</text>
+  <text x="674" y="268" font-size="13" fill="#5E4A80" data-box="right">ToolExecutor / HookChain</text>
+  <text x="674" y="296" font-size="13" fill="#5E4A80" data-box="right">EventPublisher</text>
+  <text x="674" y="324" font-size="13" fill="#5E4A80" data-box="right">TodoManager / Summarizer</text>
+  <text x="674" y="368" font-size="13" fill="#5E4A80" data-box="right">只依赖端口接口；</text>
+  <text x="674" y="390" font-size="13" fill="#5E4A80" data-box="right">不出现 Spring 注解。</text>
+
+  <rect id="ext" class="node" x="50" y="486" width="900" height="100" rx="16" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="74" y="516" font-size="15" font-weight="600" fill="#2B2F36" data-box="ext">可选扩展点：不提供也能跑，提供就参与每轮组装</text>
+  <text x="74" y="544" font-size="13" fill="#333333" data-box="ext">PermissionPolicy（缺省用引擎策略）· Hook ×2（额度前置/结束）</text>
+  <text x="74" y="568" font-size="13" fill="#333333" data-box="ext">PromptSection ×3（system / environment / memories）· AttachmentProvider ×1（session_uploads）</text>
+
+  <text x="60" y="620" font-size="13" fill="#5A6270">注意：宿主定义了自己的 RuntimeConfig Bean，自动装配里的同名 Bean 因 @ConditionalOnMissingBean 自动退让。</text>
+</svg>

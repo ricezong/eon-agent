@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 13-1：两段式检索——先搜线索，再按需抓正文</title>
+  <desc id="desc">web_search 按 source 选择 tavily 或 baidu，把结果归一化为 Hit；模型判断摘要是否够用，需要原文时再调 web_fetch 按 URL 抓取并转为 markdown。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 13-1：两段式检索——先搜线索，再按需抓正文</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">web_search 只返回标题/URL/摘要；正文由 web_fetch 按 URL 抓取并转为 markdown</text>
+
+  <rect id="ask" x="40" y="110" width="170" height="120" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="ask">① 用户提问</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="ask">帮我找…的资料</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="ask">模型判断是否联网</text>
+
+  <rect id="search" x="240" y="110" width="220" height="160" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="256" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="search">② WebSearchTool#execute</text>
+  <text x="256" y="164" font-size="13" fill="#2B4A66" data-box="search">query / source / topic</text>
+  <text x="256" y="188" font-size="13" fill="#2B4A66" data-box="search">max_results 1–20</text>
+  <text x="256" y="212" font-size="13" fill="#2B4A66" data-box="search">site_filter / recency</text>
+
+  <rect id="providers" x="490" y="110" width="190" height="160" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="506" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="providers">providers Map</text>
+  <text x="506" y="164" font-size="13" fill="#2B4A66" data-box="providers">tavily：通用/国际</text>
+  <text x="506" y="188" font-size="13" fill="#2B4A66" data-box="providers">baidu：中文娱乐</text>
+  <text x="506" y="212" font-size="13" fill="#2B4A66" data-box="providers">Key 缺失 → 抛异常</text>
+
+  <rect id="resp" x="710" y="110" width="250" height="160" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="726" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="resp">③ Response 归一化</text>
+  <text x="726" y="164" font-size="13" fill="#5E4A80" data-box="resp">hits[]：title/url/snippet</text>
+  <text x="726" y="188" font-size="13" fill="#5E4A80" data-box="resp">answer：AI 摘要或 null</text>
+  <text x="726" y="212" font-size="13" fill="#5E4A80" data-box="resp">统一记录，渲染只在一处</text>
+
+  <line x1="210" y1="170" x2="240" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="460" y1="170" x2="490" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="680" y1="170" x2="710" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="decide" x="40" y="350" width="190" height="120" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="378" font-size="14" font-weight="600" fill="#2B2F36" data-box="decide">模型判断</text>
+  <text x="56" y="404" font-size="13" fill="#5A6270" data-box="decide">摘要够用 → 回答</text>
+  <text x="56" y="428" font-size="13" fill="#5A6270" data-box="decide">需要原文</text>
+  <text x="56" y="452" font-size="13" fill="#5A6270" data-box="decide">→ 调 web_fetch</text>
+
+  <rect id="fetch" x="270" y="350" width="250" height="220" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="286" y="376" font-size="14" font-weight="600" fill="#2B2F36" data-box="fetch">④ WebFetchTool#execute</text>
+  <text x="286" y="404" font-size="13" fill="#2B4A66" data-box="fetch">urls 1–5，超过即失败</text>
+  <text x="286" y="428" font-size="13" fill="#2B4A66" data-box="fetch">clearCookies() 先清池</text>
+  <text x="286" y="452" font-size="13" fill="#2B4A66" data-box="fetch">invokeAll(tasks, 20s)</text>
+  <text x="286" y="476" font-size="13" fill="#2B4A66" data-box="fetch">3 线程池，逐 URL 隔离</text>
+  <text x="286" y="500" font-size="13" fill="#2B4A66" data-box="fetch">future 取消 → 抓取超时</text>
+
+  <rect id="one" x="560" y="350" width="190" height="220" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="576" y="376" font-size="14" font-weight="600" fill="#2B2F36" data-box="one">⑤ fetchOne 单 URL</text>
+  <text x="576" y="404" font-size="13" fill="#2B4A66" data-box="one">UrlPolicy#validate</text>
+  <text x="576" y="428" font-size="13" fill="#2B4A66" data-box="one">3xx 重新校验 ≤5 次</text>
+  <text x="576" y="452" font-size="13" fill="#2B4A66" data-box="one">403/429/503 退避重试</text>
+  <text x="576" y="476" font-size="13" fill="#2B4A66" data-box="one">200 → readBody</text>
+  <text x="576" y="500" font-size="13" fill="#2B4A66" data-box="one">非 200 → failed()</text>
+
+  <rect id="read" x="790" y="350" width="170" height="220" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="806" y="376" font-size="14" font-weight="600" fill="#2B2F36" data-box="read">⑥ readBody</text>
+  <text x="806" y="404" font-size="13" fill="#5E4A80" data-box="read">5MB 上限</text>
+  <text x="806" y="428" font-size="13" fill="#5E4A80" data-box="read">gzip/deflate 解压</text>
+  <text x="806" y="452" font-size="13" fill="#5E4A80" data-box="read">挑战页 → 失败</text>
+  <text x="806" y="476" font-size="13" fill="#5E4A80" data-box="read">article/main 优先</text>
+  <text x="806" y="500" font-size="13" fill="#5E4A80" data-box="read">否则按段落密度</text>
+  <text x="806" y="524" font-size="13" fill="#5E4A80" data-box="read">md + 50k 截断</text>
+  <text x="806" y="548" font-size="13" fill="#5E4A80" data-box="read">包 &lt;untrusted&gt;</text>
+
+  <path class="flow" d="M 835 270 V 310 H 135 V 350" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="230" y1="410" x2="270" y2="410" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="520" y1="440" x2="560" y2="440" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="750" y1="440" x2="790" y2="440" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="why" x="40" y="620" width="920" height="100" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="648" font-size="14" font-weight="600" fill="#2B2F36" data-box="why">两段式的代价与收益</text>
+  <text x="56" y="672" font-size="13" fill="#5E4A80" data-box="why">多一次模型回合；换来搜索便宜、抓取可控、正文可截断、失败可分开归因。</text>
+  <text x="56" y="696" font-size="13" fill="#5E4A80" data-box="why">搜索摘要只是线索：关键事实要回到原文核对，不能把摘要当结论。</text>
+
+  <text x="40" y="770" font-size="13" fill="#5A6270">web_search 与 web_fetch 都是只读工具，但一个只读 API，一个读任意公网页面，安全预算完全不同。</text>
+</svg>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-labelledby="t d">
+  <title id="t">图 5-2：会话重建的恢复判定</title>
+  <desc id="d">load 时先看快照是否存在；存在再看压缩状态是否与转录长度自洽。自洽则从摘要水位之后回放并恢复状态，否则降级全量回放且不恢复摘要。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="640" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">会话重建：两级判定决定回放起点</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">SessionManager#load 的全部逻辑：快照存在且压缩状态自洽，才走「水位回放 + 恢复」</text>
+
+  <rect id="load" class="node" x="400" y="100" width="200" height="48" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="500" y="129" font-size="14" fill="#2B2F36" text-anchor="middle" class="mono" data-box="load">SessionManager#load</text>
+
+  <path class="flow" d="M 500 148 V 186" marker-end="url(#arrow)"/>
+
+  <rect id="d1" class="node" x="330" y="190" width="340" height="48" rx="24" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="500" y="219" font-size="14" fill="#333333" text-anchor="middle" class="mono" data-box="d1">snapshot != null ?</text>
+
+  <path class="flow" d="M 330 214 H 165 V 426" marker-end="url(#arrow)"/>
+  <text x="318" y="205" font-size="13" fill="#5A6270" text-anchor="end">否</text>
+
+  <path class="flow" d="M 500 238 V 294" marker-end="url(#arrow)"/>
+  <text x="512" y="270" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="d2" class="node" x="310" y="298" width="380" height="48" rx="24" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="500" y="327" font-size="14" fill="#333333" text-anchor="middle" class="mono" data-box="d2">consistentWith(transcript.size) ?</text>
+
+  <path class="flow" d="M 500 346 V 426" marker-end="url(#arrow)"/>
+  <text x="512" y="390" font-size="13" fill="#5A6270">是</text>
+
+  <path class="flow" d="M 690 322 H 820 V 426" marker-end="url(#arrow)"/>
+  <text x="702" y="313" font-size="13" fill="#5A6270">否</text>
+
+  <rect id="full-new" class="node" x="40" y="430" width="250" height="120" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="165" y="460" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="full-new">全量回放</text>
+  <text x="165" y="486" font-size="13" fill="#5A6270" text-anchor="middle" class="mono" data-box="full-new">fromSeq = 1</text>
+  <text x="165" y="508" font-size="13" fill="#5A6270" text-anchor="middle" data-box="full-new">快照缺失（新会话）</text>
+  <text x="165" y="530" font-size="13" fill="#5A6270" text-anchor="middle" data-box="full-new">不做状态恢复</text>
+
+  <rect id="resume" class="node" x="360" y="430" width="280" height="120" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="500" y="460" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="resume">水位回放 + 状态恢复</text>
+  <text x="500" y="486" font-size="13" fill="#3F6B50" text-anchor="middle" class="mono" data-box="resume">fromSeq = summarizedThroughSeq + 1</text>
+  <text x="500" y="508" font-size="13" fill="#3F6B50" text-anchor="middle" class="mono" data-box="resume">restore(snapshot)</text>
+  <text x="500" y="530" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="resume">摘要与水位自洽</text>
+
+  <rect id="degrade" class="node" x="680" y="430" width="280" height="120" rx="14" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="820" y="460" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="degrade">降级全量回放</text>
+  <text x="820" y="486" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="degrade">fromSeq = 1，不恢复摘要</text>
+  <text x="820" y="508" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="degrade">摘要 / 水位与转录不一致</text>
+  <text x="820" y="530" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="degrade">warn 日志后继续服务</text>
+
+  <text x="48" y="592" font-size="13" fill="#5A6270">判定口径：consistentWith = 摘要与水位同真同假，且水位 ≤ transcript.size(id)。</text>
+  <text x="48" y="612" font-size="13" fill="#5A6270">从未压缩的会话（CompactionState.EMPTY）也算自洽：走恢复分支，但水位为 0，仍从第 1 条回放。</text>
+</svg>

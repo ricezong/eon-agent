@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 7-2：SSE 流解析与工具调用缓冲</title>
+  <desc id="desc">parse 逐行读取 data 行，ParseState 把文本、思考与工具参数分片转成 StreamCallbacks 事件，工具参数缓冲到流末一次性发出。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="48" font-size="20" font-weight="600" fill="#2B2F36">图 7-2：SSE 流解析与工具调用缓冲</text>
+  <text x="40" y="74" font-size="13" fill="#5A6270">OpenAiLlmClient#parse 逐行读取 data:，ParseState 把分片翻译成块级回调</text>
+
+  <!-- 列头 -->
+  <rect id="h_l" class="cell" x="40" y="108" width="250" height="34" rx="12" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="54" y="130" font-size="14" font-weight="600" fill="#2B4A66" data-box="h_l">SSE 数据行（data:）</text>
+  <rect id="h_m" class="cell" x="330" y="108" width="330" height="34" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="344" y="130" font-size="14" font-weight="600" fill="#5E4A80" data-box="h_m">ParseState 状态机</text>
+  <rect id="h_r" class="cell" x="700" y="108" width="260" height="34" rx="12" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="714" y="130" font-size="14" font-weight="600" fill="#3F6B50" data-box="h_r">StreamCallbacks</text>
+
+  <!-- 左列数据行 -->
+  <rect id="l1" class="node" x="40" y="160" width="250" height="50" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="190" font-size="13" fill="#333333" data-box="l1">delta.content</text>
+  <rect id="l2" class="node" x="40" y="218" width="250" height="50" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="248" font-size="13" fill="#333333" data-box="l2">delta.reasoning_content</text>
+  <rect id="l3" class="node" x="40" y="276" width="250" height="50" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="54" y="306" font-size="13" fill="#333333" data-box="l3">delta.tool_calls[index]</text>
+  <rect id="l4" class="node" x="40" y="334" width="250" height="50" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="54" y="364" font-size="13" fill="#333333" data-box="l4">usage / [DONE]</text>
+
+  <!-- 中列状态机 -->
+  <rect x="330" y="160" width="330" height="420" rx="16" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect id="m1" class="node" x="344" y="176" width="302" height="52" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="358" y="207" font-size="14" font-weight="600" fill="#2B2F36" data-box="m1">① 首片触发 onMessageStart</text>
+  <rect id="m2" class="node" x="344" y="240" width="302" height="64" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="358" y="264" font-size="13" fill="#5E4A80" data-box="m2">② 文本块 TEXT ↔ THINKING</text>
+  <text x="358" y="286" font-size="13" fill="#5E4A80" data-box="m2">切换时关旧块、开新块</text>
+  <rect id="m3" class="node" x="344" y="316" width="302" height="76" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="358" y="340" font-size="13" fill="#5E4A80" data-box="m3">③ 工具分片按 index 缓冲</text>
+  <text x="358" y="362" font-size="13" fill="#5E4A80" data-box="m3">id+name 齐 → onToolPreparing</text>
+  <text x="358" y="384" font-size="13" fill="#5E4A80" data-box="m3">参数 JSON 只拼接、不下发</text>
+  <rect id="m4" class="node" x="344" y="404" width="302" height="64" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="358" y="428" font-size="13" fill="#5E4A80" data-box="m4">④ finish：关活动文本块</text>
+  <text x="358" y="450" font-size="13" fill="#5E4A80" data-box="m4">includeTools 时发完整 TOOL_USE</text>
+  <rect id="m5" class="node" x="344" y="480" width="302" height="76" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="358" y="504" font-size="13" fill="#5E4A80" data-box="m5">⑤ onMessageDelta(reason, usage)</text>
+  <text x="358" y="526" font-size="13" fill="#5E4A80" data-box="m5">随后 onMessageStop 收尾</text>
+  <text x="358" y="548" font-size="13" fill="#5A6270" data-box="m5">取消时不走此路（见下）</text>
+
+  <path class="flow" d="M 360 228 L 360 240" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 360 304 L 360 316" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 360 392 L 360 404" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 360 468 L 360 480" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 右列回调分组 -->
+  <rect id="r1" class="node" x="700" y="160" width="260" height="76" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="714" y="184" font-size="14" font-weight="600" fill="#3F6B50" data-box="r1">消息级</text>
+  <text x="714" y="206" font-size="13" fill="#333333" data-box="r1">onMessageStart</text>
+  <text x="714" y="226" font-size="13" fill="#333333" data-box="r1">onMessageDelta / onMessageStop</text>
+  <rect id="r2" class="node" x="700" y="248" width="260" height="96" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="714" y="272" font-size="14" font-weight="600" fill="#3F6B50" data-box="r2">内容块</text>
+  <text x="714" y="294" font-size="13" fill="#333333" data-box="r2">onContentBlockStart</text>
+  <text x="714" y="314" font-size="13" fill="#333333" data-box="r2">onContentBlockStop</text>
+  <text x="714" y="334" font-size="13" fill="#333333" data-box="r2">TEXT / THINKING / TOOL_USE</text>
+  <rect id="r3" class="node" x="700" y="356" width="260" height="76" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="714" y="380" font-size="14" font-weight="600" fill="#3F6B50" data-box="r3">增量</text>
+  <text x="714" y="402" font-size="13" fill="#333333" data-box="r3">onTextDelta</text>
+  <text x="714" y="422" font-size="13" fill="#333333" data-box="r3">onThinkingDelta</text>
+  <rect id="r4" class="node" x="700" y="444" width="260" height="76" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="714" y="468" font-size="14" font-weight="600" fill="#3F6B50" data-box="r4">工具</text>
+  <text x="714" y="490" font-size="13" fill="#333333" data-box="r4">onToolPreparing</text>
+  <text x="714" y="510" font-size="13" fill="#333333" data-box="r4">onInputJsonDelta</text>
+
+  <path class="flow" d="M 292 125 L 328 125" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 660 370 L 698 370" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- finish_reason 映射 -->
+  <rect id="hf" class="cell" x="40" y="612" width="920" height="34" rx="12" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="54" y="634" font-size="14" font-weight="600" fill="#2B2F36" data-box="hf">finish_reason 归一化（stopReason）</text>
+
+  <rect id="f1" class="cell" x="40" y="662" width="220" height="40" rx="20" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="150" y="687" font-size="13" fill="#333333" text-anchor="middle" data-box="f1">stop → end_turn</text>
+  <rect id="f2" class="cell" x="270" y="662" width="220" height="40" rx="20" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="380" y="687" font-size="13" fill="#333333" text-anchor="middle" data-box="f2">tool_calls → tool_use</text>
+  <rect id="f3" class="cell" x="500" y="662" width="220" height="40" rx="20" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="610" y="687" font-size="13" fill="#333333" text-anchor="middle" data-box="f3">length → max_tokens</text>
+  <rect id="f4" class="cell" x="730" y="662" width="220" height="40" rx="20" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="840" y="687" font-size="13" fill="#333333" text-anchor="middle" data-box="f4">content_filter → refusal</text>
+
+  <text x="40" y="736" font-size="13" fill="#5A6270">缺省：已发工具块 → tool_use，否则 end_turn；取消时不 flush 半截工具调用，只保留已产生的文本与思考。</text>
+  <text x="40" y="762" font-size="13" fill="#5A6270">工具参数在流内只按 index 累积，整段 JSON 在流末随 TOOL_USE 块一次性发出，宿主拿到的参数总是完整的。</text>
+</svg>

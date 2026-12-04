@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" width="1000" height="740" role="img" aria-labelledby="title desc">
+  <title id="title">图 14-1：长期记忆——按用户一条一文件，跨会话注入</title>
+  <desc id="desc">update_memory 只写入不读回；记忆按用户存放在 memories 目录，一条一个 JSON，原子移动落盘；下一次上下文装配时由 MemorySection 以动态分节注入。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="740" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 14-1：长期记忆——按用户一条一文件，跨会话注入</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">update_memory 只写入，不读回；记忆在下一次上下文装配时以 &lt;memories&gt; 动态分节注入</text>
+
+  <rect id="m1" x="40" y="110" width="190" height="130" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="m1">① 会话内调用</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="m1">update_memory</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="m1">content ≤4000 字符</text>
+  <text x="56" y="212" font-size="13" fill="#3F6B50" data-box="m1">值不值得记由模型判断</text>
+
+  <rect id="m2" x="260" y="110" width="230" height="140" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="276" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="m2">② UpdateMemoryTool</text>
+  <text x="276" y="160" font-size="13" fill="#2B4A66" data-box="m2">校验非空与长度</text>
+  <text x="276" y="184" font-size="13" fill="#2B4A66" data-box="m2">store.add(sessionId,</text>
+  <text x="276" y="208" font-size="13" fill="#2B4A66" data-box="m2">  content)</text>
+
+  <rect id="m3" x="520" y="110" width="220" height="140" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="536" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="m3">③ MemoryStore#add</text>
+  <text x="536" y="160" font-size="13" fill="#2B4A66" data-box="m3">session → userId</text>
+  <text x="536" y="184" font-size="13" fill="#2B4A66" data-box="m3">条数 ≤200</text>
+  <text x="536" y="208" font-size="13" fill="#2B4A66" data-box="m3">synchronized</text>
+
+  <rect id="m4" x="770" y="110" width="190" height="140" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="786" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="m4">④ 落盘</text>
+  <text x="786" y="160" font-size="13" fill="#5E4A80" data-box="m4">memories/&lt;userId&gt;/</text>
+  <text x="786" y="184" font-size="13" fill="#5E4A80" data-box="m4">mem_&lt;uuid&gt;.json</text>
+  <text x="786" y="208" font-size="13" fill="#5E4A80" data-box="m4">临时文件 + 原子移动</text>
+
+  <line x1="230" y1="170" x2="260" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="490" y1="170" x2="520" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="740" y1="170" x2="770" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="m5" x="40" y="360" width="270" height="150" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="386" font-size="14" font-weight="600" fill="#2B2F36" data-box="m5">⑤ 记忆文件</text>
+  <text x="56" y="414" font-size="13" fill="#5E4A80" data-box="m5">一条一文件</text>
+  <text x="56" y="438" font-size="13" fill="#5E4A80" data-box="m5">id / content / updatedAt</text>
+  <text x="56" y="462" font-size="13" fill="#5E4A80" data-box="m5">updatedAt = 写入时间</text>
+
+  <rect id="m6" x="340" y="360" width="300" height="150" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="356" y="386" font-size="14" font-weight="600" fill="#2B2F36" data-box="m6">⑥ MemorySection#render</text>
+  <text x="356" y="414" font-size="13" fill="#2B4A66" data-box="m6">只取当前用户</text>
+  <text x="356" y="438" font-size="13" fill="#2B4A66" data-box="m6">&lt;memories&gt; 动态分节</text>
+  <text x="356" y="462" font-size="13" fill="#2B4A66" data-box="m6">标注“可能过时”</text>
+  <text x="356" y="486" font-size="13" fill="#2B4A66" data-box="m6">转义 &lt;/memories&gt;</text>
+
+  <rect id="m7" x="670" y="360" width="290" height="150" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="686" y="386" font-size="14" font-weight="600" fill="#2B2F36" data-box="m7">⑦ 下一次模型请求</text>
+  <text x="686" y="414" font-size="13" fill="#2B4A66" data-box="m7">系统提示词动态块</text>
+  <text x="686" y="438" font-size="13" fill="#2B4A66" data-box="m7">order = 20</text>
+  <text x="686" y="462" font-size="13" fill="#2B4A66" data-box="m7">冲突时以当前事实为准</text>
+
+  <path class="flow" d="M 865 250 V 310 H 175 V 360" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="300" font-size="13" fill="#5A6270">下一次上下文装配</text>
+
+  <line x1="310" y1="430" x2="340" y2="430" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="640" y1="430" x2="670" y2="430" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="m8" x="40" y="570" width="440" height="110" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="598" font-size="14" font-weight="600" fill="#2B2F36" data-box="m8">⑧ 用户可控</text>
+  <text x="56" y="624" font-size="13" fill="#8A4B22" data-box="m8">GET /api/v1/memories 列出当前用户记忆</text>
+  <text x="56" y="648" font-size="13" fill="#8A4B22" data-box="m8">DELETE /api/v1/memories/{id} → 204</text>
+  <text x="56" y="672" font-size="13" fill="#8A4B22" data-box="m8">不存在 → 404 memory_not_found</text>
+
+  <rect id="m9" x="520" y="570" width="440" height="110" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="536" y="598" font-size="14" font-weight="600" fill="#2B2F36" data-box="m9">记忆 ≠ 待办</text>
+  <text x="536" y="624" font-size="13" fill="#5E4A80" data-box="m9">记忆：跨会话偏好，长期保留</text>
+  <text x="536" y="648" font-size="13" fill="#5E4A80" data-box="m9">待办：本次任务清单，结束即清空</text>
+
+  <text x="40" y="715" font-size="13" fill="#5A6270">记忆没有修改接口：要改就删掉旧的再写一条；这样每条记忆始终对应一次明确的模型写入。</text>
+</svg>

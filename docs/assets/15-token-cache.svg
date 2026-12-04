@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 840" width="1000" height="840" role="img" aria-labelledby="title desc">
+  <title id="title">图 15-2：身份验签与缓存——只缓存验签成功且未过期的 token</title>
+  <desc id="desc">token 先查 Caffeine 缓存；未命中时远程调用 eon-scan 验签，只接受 2xx、data.valid 为真且 sub 非空的响应；再用 token 自带 exp 决定缓存多久，解析不出未来 exp 就不缓存。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="840" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 15-2：身份验签与缓存——只缓存验签成功且未过期的 token</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">缓存只减少远程调用，不改变信任：命中直接放行，未命中仍回源验签；失败一律 null</text>
+
+  <rect id="tk" x="40" y="110" width="220" height="100" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="tk">identity token</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="tk">Authorization: Bearer</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="tk">完整字符串作为缓存键</text>
+
+  <rect id="cl" x="300" y="110" width="240" height="100" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="316" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="cl">cache.getIfPresent</text>
+  <text x="316" y="164" font-size="13" fill="#2B4A66" data-box="cl">Caffeine，最多 10,000 条</text>
+  <text x="316" y="188" font-size="13" fill="#2B4A66" data-box="cl">按 token 自身有效期过期</text>
+
+  <rect id="hit" x="590" y="110" width="150" height="100" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="606" y="142" font-size="14" font-weight="600" fill="#2B2F36" data-box="hit">命中？</text>
+  <text x="606" y="170" font-size="13" fill="#5A6270" data-box="hit">有缓存条目</text>
+  <text x="606" y="194" font-size="13" fill="#5A6270" data-box="hit">就是未过期</text>
+
+  <rect id="ret" x="790" y="110" width="170" height="100" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="806" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="ret">返回 sub</text>
+  <text x="806" y="164" font-size="13" fill="#3F6B50" data-box="ret">不再访问远程</text>
+  <text x="806" y="188" font-size="13" fill="#3F6B50" data-box="ret">鉴权继续往下走</text>
+
+  <line x1="260" y1="160" x2="300" y2="160" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="540" y1="160" x2="590" y2="160" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="740" y1="160" x2="790" y2="160" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="752" y="148" font-size="13" fill="#5A6270">是</text>
+  <path d="M 665 210 V 250 H 420 V 300" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="674" y="240" font-size="13" fill="#5A6270">否</text>
+
+  <rect id="vr" x="300" y="300" width="240" height="130" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="316" y="326" font-size="14" font-weight="600" fill="#2B2F36" data-box="vr">verifyRemote</text>
+  <text x="316" y="354" font-size="13" fill="#2B4A66" data-box="vr">POST /api/auth/</text>
+  <text x="316" y="378" font-size="13" fill="#2B4A66" data-box="vr">identity/verify</text>
+  <text x="316" y="402" font-size="13" fill="#2B4A66" data-box="vr">请求体只有 {"token"}</text>
+  <text x="316" y="422" font-size="13" fill="#2B4A66" data-box="vr">5s 请求 / 2s 连接超时</text>
+
+  <rect id="ok" x="590" y="300" width="180" height="130" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="606" y="332" font-size="14" font-weight="600" fill="#2B2F36" data-box="ok">2xx 且 valid？</text>
+  <text x="606" y="360" font-size="13" fill="#5A6270" data-box="ok">data.valid = true</text>
+  <text x="606" y="384" font-size="13" fill="#5A6270" data-box="ok">sub 非空</text>
+
+  <rect id="nil" x="820" y="300" width="140" height="130" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="836" y="332" font-size="14" font-weight="600" fill="#2B2F36" data-box="nil">null → 401</text>
+  <text x="836" y="360" font-size="13" fill="#8A4B22" data-box="nil">fail-closed</text>
+  <text x="836" y="384" font-size="13" fill="#8A4B22" data-box="nil">原因不细分</text>
+
+  <line x1="540" y1="365" x2="590" y2="365" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="770" y1="365" x2="820" y2="365" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="782" y="353" font-size="13" fill="#5A6270">否</text>
+  <path d="M 680 430 V 455 H 420 V 490" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="690" y="448" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="exp" x="300" y="490" width="240" height="110" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="316" y="516" font-size="14" font-weight="600" fill="#2B2F36" data-box="exp">decodeExpiresAt</text>
+  <text x="316" y="544" font-size="13" fill="#2B4A66" data-box="exp">拆 3 段，Base64 解 payload</text>
+  <text x="316" y="568" font-size="13" fill="#2B4A66" data-box="exp">只读 exp，不验证签名</text>
+  <text x="316" y="592" font-size="13" fill="#2B4A66" data-box="exp">解析失败按 0 处理</text>
+
+  <rect id="future" x="590" y="490" width="180" height="110" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="606" y="522" font-size="14" font-weight="600" fill="#2B2F36" data-box="future">exp 在未来？</text>
+  <text x="606" y="550" font-size="13" fill="#5A6270" data-box="future">与当前秒比较</text>
+
+  <rect id="nocache" x="820" y="490" width="140" height="110" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="836" y="522" font-size="14" font-weight="600" fill="#2B2F36" data-box="nocache">返回 sub</text>
+  <text x="836" y="550" font-size="13" fill="#8A4B22" data-box="nocache">不缓存</text>
+  <text x="836" y="574" font-size="13" fill="#8A4B22" data-box="nocache">每次都要回源</text>
+
+  <line x1="540" y1="545" x2="590" y2="545" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="770" y1="545" x2="820" y2="545" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="782" y="533" font-size="13" fill="#5A6270">否</text>
+  <path d="M 680 600 V 625 H 420 V 660" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="690" y="618" font-size="13" fill="#5A6270">是</text>
+
+  <rect id="put" x="300" y="660" width="240" height="100" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="316" y="686" font-size="14" font-weight="600" fill="#2B2F36" data-box="put">cache.put(token, sub)</text>
+  <text x="316" y="714" font-size="13" fill="#5E4A80" data-box="put">TTL = exp - now</text>
+  <text x="316" y="738" font-size="13" fill="#5E4A80" data-box="put">读取不延长有效期</text>
+
+  <path class="flow" d="M 300 710 H 270 V 160 H 300" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="40" y="800" font-size="13" fill="#5A6270">同一个 token 的后续请求走左侧回环；缓存命中只证明“之前验签成功且未过期”，不再调用远程。</text>
+  <text x="40" y="824" font-size="13" fill="#5A6270">验签失败、非 2xx、valid=false、sub 为空、exp 解析失败都不缓存；远程故障时已缓存 token 仍可用，新 token 一律拒绝。</text>
+</svg>

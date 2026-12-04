@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" width="1000" height="780" role="img" aria-labelledby="title desc">
+  <title id="title">图 12-3：会话 API 的两种分页与状态门</title>
+  <desc id="desc">会话列表用 (last_active_at, id) 游标分页，详情用 before_seq 从尾部取页；压缩与删除都有运行中 409 的状态门，跨用户统一 404。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="780" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 12-3：会话 API 的两种分页与状态门</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">列表按活跃时间游标翻页，详情按 seq 从尾部取页；压缩与删除都必须等 run 停下</text>
+
+  <rect id="list" x="40" y="110" width="450" height="240" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="list">列表分页：游标</text>
+  <text x="56" y="168" font-size="13" fill="#2B4A66" data-box="list">GET /api/v1/sessions</text>
+  <text x="56" y="192" font-size="13" fill="#2B4A66" data-box="list">limit 1..100，默认 20</text>
+  <text x="56" y="216" font-size="13" fill="#2B4A66" data-box="list">游标 = base64url(last_active_at:id)</text>
+  <text x="56" y="240" font-size="13" fill="#2B4A66" data-box="list">SQL：last_active_at &lt; ? 或 (= ? 且 id &lt; ?)</text>
+  <text x="56" y="264" font-size="13" fill="#2B4A66" data-box="list">不足一页 → nextCursor = null</text>
+  <text x="56" y="288" font-size="13" fill="#2B4A66" data-box="list">游标非法 → 按第一页处理</text>
+
+  <rect id="detail" x="510" y="110" width="450" height="240" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="526" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="detail">详情分页：before_seq</text>
+  <text x="526" y="168" font-size="13" fill="#5E4A80" data-box="detail">GET /api/v1/sessions/{id}</text>
+  <text x="526" y="192" font-size="13" fill="#5E4A80" data-box="detail">limit 1..500，默认 100</text>
+  <text x="526" y="216" font-size="13" fill="#5E4A80" data-box="detail">无 before_seq → 最新一页</text>
+  <text x="526" y="240" font-size="13" fill="#5E4A80" data-box="detail">按 seq 升序返回消息</text>
+  <text x="526" y="264" font-size="13" fill="#5E4A80" data-box="detail">nextBeforeSeq = 本页最小 seq</text>
+  <text x="526" y="288" font-size="13" fill="#5E4A80" data-box="detail">消息中的路径转为相对路径</text>
+
+  <rect id="gates" x="40" y="380" width="920" height="250" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="410" font-size="14" font-weight="600" fill="#2B2F36" data-box="gates">会话操作的状态门</text>
+  <text x="56" y="444" font-size="13" fill="#8A4B22" data-box="gates">POST /compact：running → 409 session_busy；额度耗尽 → 402；engine.compact=false → 409</text>
+  <text x="56" y="474" font-size="13" fill="#8A4B22" data-box="gates">DELETE /sessions/{id}：running → 409；先删 DB 行，再递归删目录；目录删除失败只告警</text>
+  <text x="56" y="504" font-size="13" fill="#8A4B22" data-box="gates">GET /context 返回上下文用量；GET /monitor 返回过程投影；两者都先校验归属</text>
+  <text x="56" y="534" font-size="13" fill="#8A4B22" data-box="gates">POST /chat：202 + stream_url；message_count 每次受理 +1，不是 transcript 条数</text>
+  <text x="56" y="564" font-size="13" fill="#8A4B22" data-box="gates">跨用户或不存在：统一 404 session_not_found，不泄露会话是否存在</text>
+  <text x="56" y="594" font-size="13" fill="#8A4B22" data-box="gates">错误响应：{code, message, request_id}；X-Request-Id 同时回写响应头</text>
+
+  <text x="40" y="690" font-size="13" fill="#5A6270">两种分页解决两种浏览方式：列表按活跃时间倒序（游标稳定），详情按对话顺序从尾部回溯（seq 边界清晰）。</text>
+  <text x="40" y="718" font-size="13" fill="#5A6270">游标无效时静默回第一页，是为了让过期链接还能打开；代价是客户端可能重复看到第一页。</text>
+</svg>

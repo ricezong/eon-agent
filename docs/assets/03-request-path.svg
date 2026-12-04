@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" width="1000" height="780" role="img" aria-labelledby="t d">
+  <title id="t">图 3-3：HTTP 请求的类级路径</title>
+  <desc id="d">请求依次经过请求号过滤器、身份过滤器、对话控制器、对话服务、运行许可、事件通道注册与引擎提交，最后返回 202；模型执行发生在运行池，不在这条线程上。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="780" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">一次 POST /chat 的类级路径</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">蓝色是宿主接入，紫色是引擎边界；HTTP 线程在 202 处结束</text>
+
+  <rect id="p1" class="node" x="120" y="100" width="760" height="58" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="144" y="124" font-size="14" font-weight="600" fill="#2B2F36" data-box="p1">RequestIdFilter#doFilterInternal</text>
+  <text x="144" y="144" font-size="13" fill="#5A6270" data-box="p1">生成 request id，写入日志上下文；响应头回带，便于串联排障</text>
+
+  <path class="flow" d="M 500 158 V 180" marker-end="url(#arrow)"/>
+
+  <rect id="p2" class="node" x="120" y="182" width="760" height="58" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="144" y="206" font-size="14" font-weight="600" fill="#2B2F36" data-box="p2">UserIdentityFilter#doFilterInternal</text>
+  <text x="144" y="226" font-size="13" fill="#5A6270" data-box="p2">校验 Bearer token；失败直接 401 scan_required，成功把 sub 写入请求属性</text>
+
+  <path class="flow" d="M 500 240 V 262" marker-end="url(#arrow)"/>
+
+  <rect id="p3" class="node" x="120" y="264" width="760" height="58" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="144" y="288" font-size="14" font-weight="600" fill="#2B2F36" data-box="p3">ChatController#chat</text>
+  <text x="144" y="308" font-size="13" fill="#5A6270" data-box="p3">消费 JSON，取 message / session_id / uploads；返回 ResponseEntity 202</text>
+
+  <path class="flow" d="M 500 322 V 344" marker-end="url(#arrow)"/>
+
+  <rect id="p4" class="node" x="120" y="346" width="760" height="58" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="144" y="370" font-size="14" font-weight="600" fill="#2B2F36" data-box="p4">ChatService#chat</text>
+  <text x="144" y="390" font-size="13" fill="#5A6270" data-box="p4">额度校验 → 文本校验 → 建/查会话 → 解析附件引用 → 抢许可 → 注册通道</text>
+
+  <path class="flow" d="M 500 404 V 426" marker-end="url(#arrow)"/>
+
+  <rect id="p5" class="node" x="120" y="428" width="760" height="58" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="144" y="452" font-size="14" font-weight="600" fill="#2B2F36" data-box="p5">TurnPermitService#acquire</text>
+  <text x="144" y="472" font-size="13" fill="#5A6270" data-box="p5">全局信号量（默认 8）与会话互斥；失败映射 429 / 409，不进入引擎</text>
+
+  <path class="flow" d="M 500 486 V 508" marker-end="url(#arrow)"/>
+
+  <rect id="p6" class="node" x="120" y="510" width="760" height="58" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="144" y="534" font-size="14" font-weight="600" fill="#2B2F36" data-box="p6">AgentRuntime#run</text>
+  <text x="144" y="554" font-size="13" fill="#5E4A80" data-box="p6">Session#tryAcquire 抢 IDLE→RUNNING，任务提交到运行池；此调用立即返回</text>
+
+  <path class="flow" d="M 500 568 V 590" marker-end="url(#arrow)"/>
+
+  <rect id="p7" class="node" x="120" y="592" width="760" height="58" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="144" y="616" font-size="14" font-weight="600" fill="#2B2F36" data-box="p7">Loop#run（运行池线程）</text>
+  <text x="144" y="636" font-size="13" fill="#5E4A80" data-box="p7">模型与工具多轮循环；事件经 SessionStreamRegistry#onRuntimeEvent 外发</text>
+
+  <path class="flow" d="M 500 650 V 672" marker-end="url(#arrow)"/>
+
+  <rect id="end" class="node" x="380" y="674" width="240" height="48" rx="24" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="500" y="704" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="end">HTTP 202 → 客户端连 SSE</text>
+
+  <text x="60" y="756" font-size="13" fill="#5A6270">关键边界：第 6 步返回后，HTTP 线程不再持有任何运行状态；后续错误只能通过事件与会话详情暴露。</text>
+</svg>

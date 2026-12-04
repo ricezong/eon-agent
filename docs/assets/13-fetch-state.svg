@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 830" width="1000" height="830" role="img" aria-labelledby="title desc">
+  <title id="title">图 13-2：web_fetch 的批量隔离与单 URL 状态机</title>
+  <desc id="desc">批量最多 5 个 URL、固定 3 线程并发、整体 20 秒；单个 URL 经校验、发送、状态分支、正文读取与 untrusted 包裹，失败只影响自己。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="830" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 13-2：web_fetch 的批量隔离与单 URL 状态机</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">批量最多 5 个 URL、3 线程并发、整体 20s；单个 URL 失败只影响自己</text>
+
+  <rect id="urls" x="40" y="110" width="180" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="urls">① urls 数组</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="urls">1–5 个，可批量</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="urls">超限 → failure</text>
+
+  <rect id="all" x="250" y="110" width="250" height="110" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="266" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="all">② invokeAll(tasks, 20s)</text>
+  <text x="266" y="164" font-size="13" fill="#2B4A66" data-box="all">固定 3 线程池</text>
+  <text x="266" y="188" font-size="13" fill="#2B4A66" data-box="all">整体超时取消 future</text>
+
+  <rect id="settle" x="530" y="110" width="200" height="110" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="546" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="settle">③ 按提交顺序结算</text>
+  <text x="546" y="164" font-size="13" fill="#2B4A66" data-box="settle">canceled → 抓取超时</text>
+  <text x="546" y="188" font-size="13" fill="#2B4A66" data-box="settle">其余 get() 取结果</text>
+
+  <rect id="out" x="760" y="110" width="200" height="110" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="776" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="out">④ 正文 + 视图</text>
+  <text x="776" y="164" font-size="13" fill="#5E4A80" data-box="out">每 URL 分段输出</text>
+  <text x="776" y="188" font-size="13" fill="#5E4A80" data-box="out">FetchItem 记成败</text>
+
+  <line x1="220" y1="165" x2="250" y2="165" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="500" y1="165" x2="530" y2="165" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="730" y1="165" x2="760" y2="165" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="sm" class="group" x="40" y="280" width="920" height="360" rx="16" fill="#FFFFFF" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="56" y="312" font-size="14" font-weight="600" fill="#2B2F36" data-box="sm">单 URL：fetchOne 状态机（每个任务独立走完，异常不外抛）</text>
+
+  <rect id="v" x="70" y="400" width="160" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="86" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="v">① 校验地址</text>
+  <text x="86" y="450" font-size="13" fill="#3F6B50" data-box="v">UrlPolicy</text>
+  <text x="86" y="474" font-size="13" fill="#3F6B50" data-box="v">http(s) + 80/443</text>
+  <text x="86" y="498" font-size="13" fill="#3F6B50" data-box="v">拒内网/回环</text>
+
+  <rect id="s" x="260" y="400" width="150" height="110" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="276" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="s">② 发送</text>
+  <text x="276" y="450" font-size="13" fill="#2B4A66" data-box="s">浏览器请求头</text>
+  <text x="276" y="474" font-size="13" fill="#2B4A66" data-box="s">Cookie 回放</text>
+  <text x="276" y="498" font-size="13" fill="#2B4A66" data-box="s">单 URL 10s</text>
+
+  <rect id="branch" x="440" y="405" width="120" height="80" rx="40" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="456" y="432" font-size="14" font-weight="600" fill="#2B2F36" data-box="branch">状态码？</text>
+  <text x="456" y="458" font-size="13" fill="#5A6270" data-box="branch">3xx/200/其他</text>
+
+  <rect id="rb" x="600" y="400" width="180" height="130" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="616" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="rb">③ 读正文</text>
+  <text x="616" y="450" font-size="13" fill="#5E4A80" data-box="rb">5MB / gzip / 编码</text>
+  <text x="616" y="474" font-size="13" fill="#5E4A80" data-box="rb">挑战页识别</text>
+  <text x="616" y="498" font-size="13" fill="#5E4A80" data-box="rb">article/main 或密度</text>
+  <text x="616" y="522" font-size="13" fill="#5E4A80" data-box="rb">md + 50k 截断</text>
+
+  <rect id="wrap" x="810" y="400" width="140" height="130" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="826" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="wrap">④ 包裹</text>
+  <text x="826" y="450" font-size="13" fill="#5E4A80" data-box="wrap">wrap</text>
+  <text x="826" y="474" font-size="13" fill="#5E4A80" data-box="wrap">Untrusted</text>
+  <text x="826" y="498" font-size="13" fill="#5E4A80" data-box="wrap">source=host</text>
+  <text x="826" y="522" font-size="13" fill="#5E4A80" data-box="wrap">闭合标记转义</text>
+
+  <line x1="230" y1="455" x2="260" y2="455" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="410" y1="455" x2="440" y2="455" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="560" y1="455" x2="600" y2="455" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="780" y1="455" x2="810" y2="455" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <path class="flow" d="M 500 405 V 340 H 145 V 400" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 500 485 V 580 H 335 V 510" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="175" y="330" font-size="13" fill="#5A6270">3xx：Location 重新校验，≤5 次</text>
+  <text x="355" y="606" font-size="13" fill="#5A6270">403/429/503：退避后重试，最多 1 次</text>
+  <text x="70" y="620" font-size="13" fill="#5A6270">重定向超过 5 次 → 返回失败</text>
+
+  <rect id="iso" x="40" y="680" width="920" height="90" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="706" font-size="14" font-weight="600" fill="#2B2F36" data-box="iso">失败按 URL 结算，不放大成整次失败</text>
+  <text x="56" y="730" font-size="13" fill="#8A4B22" data-box="iso">canceled → 抓取超时；非 200 或异常 → reason 写进分段正文与 FetchItem</text>
+  <text x="56" y="754" font-size="13" fill="#8A4B22" data-box="iso">批量层只兜参数错误和总超时；单个 URL 的失败不会让其他 URL 的结果丢失</text>
+
+  <text x="40" y="800" font-size="13" fill="#5A6270">readBody 的所有失败都返回 failed(reason)，不抛异常；execute 只在参数或整体异常时 failure。</text>
+</svg>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 830" width="1000" height="830" role="img" aria-labelledby="title desc">
+  <title id="title">图 8-1：一次组装的上下文布局</title>
+  <desc id="desc">ContextAssembler 按稳定系统、动态系统、头附件、摘要、窗口历史、尾附件、待办、提醒的顺序拼出发给模型的消息序列。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="830" fill="#FBFCFD"/>
+
+  <text x="40" y="48" font-size="20" font-weight="600" fill="#2B2F36">图 8-1：一次组装的上下文布局</text>
+  <text x="40" y="74" font-size="13" fill="#5A6270">ContextAssembler#layout 的固定顺序：系统块 → 头附件 → 摘要 → 窗口 → 尾附件 → 待办 → 提醒</text>
+
+  <!-- 1 stable system -->
+  <rect id="p1" class="cell" x="40" y="122" width="170" height="28" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="54" y="141" font-size="13" fill="#2B4A66" data-box="p1">① 稳定系统</text>
+  <rect id="m1" class="node" x="240" y="104" width="540" height="64" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="254" y="130" font-size="14" font-weight="600" fill="#2B2F36" data-box="m1">system（stable）</text>
+  <text x="254" y="152" font-size="13" fill="#5A6270" data-box="m1">系统提示词：角色、规则、工具使用约定</text>
+  <text x="814" y="130" font-size="13" fill="#5A6270">PromptSection</text>
+  <text x="814" y="150" font-size="13" fill="#5A6270">order=0</text>
+
+  <!-- 2 dynamic system -->
+  <rect id="p2" class="cell" x="40" y="198" width="170" height="28" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="54" y="217" font-size="13" fill="#2B4A66" data-box="p2">② 动态系统</text>
+  <rect id="m2" class="node" x="240" y="180" width="540" height="64" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="254" y="206" font-size="14" font-weight="600" fill="#2B2F36" data-box="m2">system（dynamic）</text>
+  <text x="254" y="228" font-size="13" fill="#5A6270" data-box="m2">environment（时间/工作区）+ memories（用户记忆）</text>
+  <text x="814" y="206" font-size="13" fill="#5A6270">EnvironmentSection</text>
+  <text x="814" y="226" font-size="13" fill="#5A6270">MemorySection</text>
+
+  <!-- 3 head attachments -->
+  <rect id="p3" class="cell" x="40" y="270" width="170" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="54" y="289" font-size="13" fill="#333333" data-box="p3">③ 头部附件</text>
+  <rect id="m3" class="node" x="240" y="256" width="540" height="56" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="254" y="282" font-size="14" font-weight="600" fill="#2B2F36" data-box="m3">附件（order &lt; 1000）</text>
+  <text x="254" y="304" font-size="13" fill="#5A6270" data-box="m3">当前宿主未注册头部附件，位置保留</text>
+  <text x="814" y="282" font-size="13" fill="#5A6270">AttachmentProvider</text>
+  <text x="814" y="302" font-size="13" fill="#5A6270">order &lt; 1000</text>
+
+  <!-- 4 summary -->
+  <rect id="p4" class="cell" x="40" y="338" width="170" height="28" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="54" y="357" font-size="13" fill="#5E4A80" data-box="p4">④ 会话摘要</text>
+  <rect id="m4" class="node" x="240" y="324" width="540" height="56" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="254" y="350" font-size="14" font-weight="600" fill="#2B2F36" data-box="m4">session_summary（仅当有摘要）</text>
+  <text x="254" y="372" font-size="13" fill="#5E4A80" data-box="m4">上次压缩的九段摘要，替代已回收的历史</text>
+  <text x="814" y="350" font-size="13" fill="#5A6270">CompactionState</text>
+  <text x="814" y="370" font-size="13" fill="#5A6270">lastSummary</text>
+
+  <!-- 5 window -->
+  <rect id="p5" class="cell" x="40" y="453" width="170" height="28" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="54" y="472" font-size="13" fill="#2B4A66" data-box="p5">⑤ 窗口历史</text>
+  <rect id="m5" class="node" x="240" y="392" width="540" height="150" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="254" y="418" font-size="14" font-weight="600" fill="#2B2F36" data-box="m5">窗口历史（ContextWindow.blocks）</text>
+  <text x="254" y="442" font-size="13" fill="#5A6270" data-box="m5">USER：以 user-input 标签包装</text>
+  <text x="254" y="464" font-size="13" fill="#5A6270" data-box="m5">ASSISTANT：正文 + 最近 2 个思维链</text>
+  <text x="254" y="486" font-size="13" fill="#5A6270" data-box="m5">TOOL_RESULT：可能已被 MICRO 掩码</text>
+  <text x="254" y="512" font-size="13" fill="#8A4B22" data-box="m5">尾部 12 块为保护区，不参与回收</text>
+  <text x="814" y="418" font-size="13" fill="#5A6270">ContextWindow</text>
+  <text x="814" y="438" font-size="13" fill="#5A6270">Transcript 重放</text>
+  <text x="814" y="458" font-size="13" fill="#5A6270">append-only</text>
+
+  <!-- 6 tail attachments -->
+  <rect id="p6" class="cell" x="40" y="568" width="170" height="28" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="54" y="587" font-size="13" fill="#3F6B50" data-box="p6">⑥ 尾部附件</text>
+  <rect id="m6" class="node" x="240" y="554" width="540" height="56" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="254" y="580" font-size="14" font-weight="600" fill="#2B2F36" data-box="m6">附件（order ≥ 1000）</text>
+  <text x="254" y="602" font-size="13" fill="#3F6B50" data-box="m6">session_uploads：本会话上传清单</text>
+  <text x="814" y="580" font-size="13" fill="#5A6270">UploadsAttachment</text>
+  <text x="814" y="600" font-size="13" fill="#5A6270">order=1100</text>
+
+  <!-- 7 todo -->
+  <rect id="p7" class="cell" x="40" y="634" width="170" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="54" y="653" font-size="13" fill="#333333" data-box="p7">⑦ 待办清单</text>
+  <rect id="m7" class="node" x="240" y="622" width="540" height="52" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="254" y="648" font-size="14" font-weight="600" fill="#2B2F36" data-box="m7">todo（有待办时）</text>
+  <text x="254" y="670" font-size="13" fill="#5A6270" data-box="m7">[ ] 待办 / [&gt;] 进行中 / [x] 已完成</text>
+  <text x="814" y="648" font-size="13" fill="#5A6270">SessionState</text>
+  <text x="814" y="668" font-size="13" fill="#5A6270">todos()</text>
+
+  <!-- 8 reminder -->
+  <rect id="p8" class="cell" x="40" y="698" width="170" height="28" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="54" y="717" font-size="13" fill="#8A4B22" data-box="p8">⑧ 运行时提醒</text>
+  <rect id="m8" class="node" x="240" y="686" width="540" height="52" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="254" y="712" font-size="14" font-weight="600" fill="#2B2F36" data-box="m8">system-reminder（仅本轮）</text>
+  <text x="254" y="734" font-size="13" fill="#8A4B22" data-box="m8">钩子提醒与 CommitGate 补救，不落盘</text>
+  <text x="814" y="712" font-size="13" fill="#5A6270">Hook</text>
+  <text x="814" y="732" font-size="13" fill="#5A6270">CommitGate</text>
+
+  <text x="40" y="780" font-size="13" fill="#5A6270">布局顺序在 ContextAssembler#layout 中固定；stable 段是缓存前缀，适配器可在其后打 cache_control。</text>
+  <text x="40" y="804" font-size="13" fill="#5A6270">动态段、头尾附件、待办每轮重渲染；压缩回收历史后会自动再水化，上传清单不会丢。</text>
+</svg>

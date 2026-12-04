@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 810" width="1000" height="810" role="img" aria-labelledby="t d">
+  <title id="t">图 6-1：一次 run 的主循环</title>
+  <desc id="d">轮首检查点后依次组装、调模型、提交落盘；有工具调用则执行工具后回到轮首，无工具调用则进入 exitOrRecover 决定续跑或终止，所有路径最终都到 finish。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .dash { fill: none; stroke: #8A919C; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="810" fill="#FBFCFD"/>
+
+  <text x="48" y="44" font-size="20" font-weight="600" fill="#2B2F36">一次 run 的主循环：六个阶段与唯一出口</text>
+  <text x="48" y="70" font-size="13" fill="#5A6270">宿主调用 AgentRuntime#run 后，循环在 engine-run 线程池推进；实线前进，虚线为回环</text>
+
+  <rect id="checkpoint" class="node" x="120" y="116" width="300" height="56" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="270" y="140" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="checkpoint">轮首 checkpoint</text>
+  <text x="270" y="160" font-size="13" fill="#5A6270" text-anchor="middle" data-box="checkpoint">取消 / 步数 / 预算</text>
+
+  <rect id="assemble" class="node" x="120" y="202" width="300" height="56" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="270" y="226" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="assemble">组装上下文</text>
+  <text x="270" y="246" font-size="13" fill="#5A6270" text-anchor="middle" data-box="assemble">PromptSection · 附件卡 · 压缩水位</text>
+
+  <rect id="model" class="node" x="120" y="288" width="300" height="56" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="270" y="312" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="model">调用模型</text>
+  <text x="270" y="332" font-size="13" fill="#5A6270" text-anchor="middle" data-box="model">LlmPort.chat；超限强制压缩一次</text>
+
+  <rect id="commit" class="node" x="120" y="374" width="300" height="56" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="270" y="398" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="commit">提交与落盘</text>
+  <text x="270" y="418" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="commit">CommitGate → TranscriptPort.append</text>
+
+  <rect id="decide" class="node" x="150" y="460" width="240" height="48" rx="24" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="270" y="489" font-size="14" fill="#333333" text-anchor="middle" data-box="decide">本轮有工具调用？</text>
+
+  <rect id="tools" class="node" x="120" y="540" width="300" height="76" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="270" y="564" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="tools">工具阶段（宿主 13 个工具）</text>
+  <text x="270" y="586" font-size="13" fill="#5A6270" text-anchor="middle" data-box="tools">PreToolUse → 权限门禁 → ToolExecutor</text>
+  <text x="270" y="606" font-size="13" fill="#5A6270" text-anchor="middle" data-box="tools">结果截断 / spill 后回填转录</text>
+
+  <path class="flow" d="M 270 172 V 198" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 270 258 V 284" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 270 344 V 370" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 270 430 V 456" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 270 508 V 536" marker-end="url(#arrow)"/>
+  <text x="282" y="530" font-size="13" fill="#5A6270">否：有调用</text>
+
+  <path class="flow" d="M 390 484 H 556" marker-end="url(#arrow)"/>
+  <text x="402" y="474" font-size="13" fill="#5A6270">是：无工具调用</text>
+
+  <rect id="exit" class="node" x="560" y="440" width="390" height="120" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="574" y="466" font-size="15" font-weight="600" fill="#2B2F36" data-box="exit">exitOrRecover（无工具调用时）</text>
+  <text x="574" y="490" font-size="13" fill="#3F6B50" data-box="exit">drainUserReminders 有新输入 → 续跑</text>
+  <text x="574" y="510" font-size="13" fill="#3F6B50" data-box="exit">StopHook stop → 按 reason 结束</text>
+  <text x="574" y="530" font-size="13" fill="#3F6B50" data-box="exit">StopHook reminder → 续跑</text>
+  <text x="574" y="550" font-size="13" fill="#3F6B50" data-box="exit">否则 END_TURN；截断 / 畸形有界补救</text>
+
+  <rect id="finish" class="node" x="610" y="610" width="340" height="106" rx="14" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="624" y="638" font-size="15" font-weight="600" fill="#2B2F36" data-box="finish">finish()（唯一出口）</text>
+  <text x="624" y="662" font-size="13" fill="#8A4B22" data-box="finish">snapshot：仍在 RUNNING 时保存</text>
+  <text x="624" y="682" font-size="13" fill="#8A4B22" data-box="finish">release() → IDLE</text>
+  <text x="624" y="702" font-size="13" fill="#8A4B22" data-box="finish">publish(RunFinished)</text>
+
+  <path class="flow" d="M 755 560 V 606" marker-end="url(#arrow)"/>
+  <text x="767" y="588" font-size="13" fill="#5A6270">终止</text>
+
+  <path class="dash" d="M 420 600 H 500 V 663 H 606" marker-end="url(#arrow)"/>
+  <text x="430" y="592" font-size="13" fill="#5A6270">取消 / Hook stop</text>
+
+  <path class="dash" d="M 120 578 H 78 V 144 H 116" marker-end="url(#arrow)"/>
+  <text x="86" y="598" font-size="13" fill="#5A6270">下一轮</text>
+
+  <path class="dash" d="M 755 440 V 88 H 270 V 112" marker-end="url(#arrow)"/>
+  <text x="767" y="300" font-size="13" fill="#5A6270">续跑</text>
+
+  <text x="48" y="756" font-size="13" fill="#5A6270">任一阶段抛异常（含 Error）都会落到 catch → finish(ERROR)：run 不把异常抛回宿主线程池。</text>
+  <text x="48" y="778" font-size="13" fill="#5A6270">取消检查点共 5 处：轮首、Reminder 后、组装后、提交后、PreToolUse 后；已提交未执行的调用会补取消结果。</text>
+</svg>

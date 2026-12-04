@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img" aria-labelledby="t d">
+  <title id="t">图 2-1：构建链</title>
+  <desc id="d">两个引擎先在各自工程 mvn install 到本地仓库，然后 eon-agent 打包生成可执行 jar，上传 deploy 后由 Docker Compose 构建运行镜像。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="600" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">构建链：两个引擎先落地，宿主才能编译</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">引擎不在中央仓库；版本由 pom 的 agent-engine.version 与 reader-engine.version 控制</text>
+
+  <rect id="a" class="node" x="80" y="120" width="380" height="92" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="270" y="150" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="a">① 安装 Agent 内核</text>
+  <text x="270" y="176" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="a">cd agent-engine &amp;&amp; mvn install</text>
+  <text x="270" y="198" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="a">cn.kong.agent:agent-engine:1.0.0</text>
+
+  <rect id="b" class="node" x="540" y="120" width="380" height="92" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="730" y="150" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="b">② 安装书源引擎</text>
+  <text x="730" y="176" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="b">cd reader-engine &amp;&amp; mvn install</text>
+  <text x="730" y="198" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="b">cn.kong:reader-engine:1.0.0</text>
+
+  <path class="flow" d="M 270 212 V 246 H 480 V 276" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 730 212 V 246 H 520 V 276" marker-end="url(#arrow)"/>
+
+  <rect id="c" class="node" x="250" y="278" width="500" height="92" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="500" y="308" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="c">③ 打包宿主</text>
+  <text x="500" y="334" font-size="13" fill="#5A6270" text-anchor="middle" data-box="c">mvn -B package（Surefire 跑 33 个测试类）</text>
+  <text x="500" y="356" font-size="13" fill="#5A6270" text-anchor="middle" data-box="c">产物 target/eon-agent-1.0.0.jar</text>
+
+  <path class="flow" d="M 500 370 V 428" marker-end="url(#arrow)"/>
+
+  <rect id="d" class="node" x="250" y="430" width="500" height="92" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="500" y="460" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="d">④ 部署运行</text>
+  <text x="500" y="486" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="d">jar 上传 deploy/ → docker compose up -d --build</text>
+  <text x="500" y="508" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="d">健康检查 GET /api/v1/health 返回 UP</text>
+
+  <text x="60" y="566" font-size="13" fill="#5A6270">镜像只负责运行：Dockerfile 复制 jar，不执行 Maven；构建机需要 JDK 17 与已安装的两个引擎。</text>
+</svg>

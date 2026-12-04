@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 9-1：宿主注册的 13 个工具</title>
+  <desc id="desc">按 ToolKind 分组的 13 个宿主工具，标注超时、内联与破坏性审批；右侧为注册期校验流程。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 9-1：宿主注册的 13 个工具</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">ToolKind 决定调度通道；descriptor 决定并发、审批与落盘；inline 工具不进工具池</text>
+
+  <!-- web search -->
+  <rect id="web" x="40" y="110" width="290" height="170" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="137" font-size="14" font-weight="600" fill="#2B2F36" data-box="web">网页检索</text>
+  <text x="56" y="157" font-size="13" fill="#2B4A66" data-box="web">2 个工具 · SEARCH</text>
+  <rect id="web1" x="56" y="168" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6E9CC9" stroke-width="1"/>
+  <text x="68" y="189" font-size="13" fill="#2B2F36" data-box="web1">web_search · 20s · 只读</text>
+  <rect id="web2" x="56" y="208" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6E9CC9" stroke-width="1"/>
+  <text x="68" y="229" font-size="13" fill="#2B2F36" data-box="web2">web_fetch · 20s · 只读</text>
+  <text x="56" y="258" font-size="13" fill="#5A6270" data-box="web">结果统一包 &lt;untrusted&gt; 边界</text>
+
+  <!-- media -->
+  <rect id="media" x="350" y="110" width="300" height="270" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="366" y="137" font-size="14" font-weight="600" fill="#2B2F36" data-box="media">媒体检索</text>
+  <text x="366" y="157" font-size="13" fill="#2B4A66" data-box="media">4 个工具 · SEARCH</text>
+  <rect id="media1" x="366" y="168" width="268" height="32" rx="8" fill="#FBFCFD" stroke="#6E9CC9" stroke-width="1"/>
+  <text x="378" y="189" font-size="13" fill="#2B2F36" data-box="media1">music_search · 5s</text>
+  <rect id="media2" x="366" y="206" width="268" height="32" rx="8" fill="#FBFCFD" stroke="#6E9CC9" stroke-width="1"/>
+  <text x="378" y="227" font-size="13" fill="#2B2F36" data-box="media2">video_search · 5s</text>
+  <rect id="media3" x="366" y="244" width="268" height="32" rx="8" fill="#FBFCFD" stroke="#6E9CC9" stroke-width="1"/>
+  <text x="378" y="265" font-size="13" fill="#2B2F36" data-box="media3">novel_search · 20s</text>
+  <rect id="media4" x="366" y="282" width="268" height="32" rx="8" fill="#FBFCFD" stroke="#6E9CC9" stroke-width="1"/>
+  <text x="378" y="303" font-size="13" fill="#2B2F36" data-box="media4">comic_search · 20s</text>
+  <text x="366" y="336" font-size="13" fill="#5A6270" data-box="media">只生成可打开的搜索入口</text>
+  <text x="366" y="356" font-size="13" fill="#5A6270" data-box="media">不抓正文、不代下载</text>
+
+  <!-- fs -->
+  <rect id="fs" x="670" y="110" width="290" height="310" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="686" y="137" font-size="14" font-weight="600" fill="#2B2F36" data-box="fs">文件工作区</text>
+  <text x="686" y="157" font-size="13" fill="#3F6B50" data-box="fs">5 个工具 · READ / WRITE</text>
+  <rect id="fs1" x="686" y="168" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="698" y="189" font-size="13" fill="#2B2F36" data-box="fs1">read_file · 10s · 可重取</text>
+  <rect id="fs2" x="686" y="206" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="698" y="227" font-size="13" fill="#2B2F36" data-box="fs2">list_dir · 10s</text>
+  <rect id="fs3" x="686" y="244" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="698" y="265" font-size="13" fill="#2B2F36" data-box="fs3">write_file · inline · 审批</text>
+  <rect id="fs4" x="686" y="282" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="698" y="303" font-size="13" fill="#2B2F36" data-box="fs4">download_file · 900s · 审批</text>
+  <rect id="fs5" x="686" y="320" width="258" height="32" rx="8" fill="#FBFCFD" stroke="#6FAF87" stroke-width="1"/>
+  <text x="698" y="341" font-size="13" fill="#2B2F36" data-box="fs5">unzip_file · 300s · 审批</text>
+  <text x="686" y="376" font-size="13" fill="#3F6B50" data-box="fs">download/ 可写；upload/ 只读</text>
+
+  <!-- agent -->
+  <rect id="agent" x="40" y="440" width="610" height="140" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="467" font-size="14" font-weight="600" fill="#2B2F36" data-box="agent">交互与记忆</text>
+  <text x="56" y="487" font-size="13" fill="#5E4A80" data-box="agent">2 个工具 · OTHER</text>
+  <rect id="agent1" x="56" y="498" width="578" height="32" rx="8" fill="#FBFCFD" stroke="#9878C8" stroke-width="1"/>
+  <text x="68" y="519" font-size="13" fill="#2B2F36" data-box="agent1">ask_question · inline · 阻塞等作答 · 等待上限 600s</text>
+  <rect id="agent2" x="56" y="536" width="578" height="32" rx="8" fill="#FBFCFD" stroke="#9878C8" stroke-width="1"/>
+  <text x="68" y="557" font-size="13" fill="#2B2F36" data-box="agent2">update_memory · 10s · 单条 ≤ maxMemoryChars</text>
+
+  <!-- registration strip -->
+  <rect id="reg" x="40" y="600" width="920" height="120" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="626" font-size="14" font-weight="600" fill="#2B2F36" data-box="reg">注册与校验（EngineBeans#toolRegistry）</text>
+  <rect id="reg1" x="56" y="640" width="270" height="58" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="68" y="663" font-size="13" font-weight="600" fill="#2B2F36" data-box="reg1">EonToolSet#register</text>
+  <text x="68" y="684" font-size="13" fill="#5A6270" data-box="reg1">重名立即抛错</text>
+  <rect id="reg2" x="346" y="640" width="280" height="58" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="358" y="663" font-size="13" font-weight="600" fill="#2B2F36" data-box="reg2">validate(50, 204800)</text>
+  <text x="358" y="684" font-size="13" fill="#5A6270" data-box="reg2">工具数量与 schema 总长</text>
+  <rect id="reg3" x="646" y="640" width="298" height="58" rx="10" fill="#FBFCFD" stroke="#9AA3AE" stroke-width="1"/>
+  <text x="658" y="663" font-size="13" font-weight="600" fill="#2B2F36" data-box="reg3">SimpleToolRegistry</text>
+  <text x="658" y="684" font-size="13" fill="#5A6270" data-box="reg3">按名索引，启动后只读</text>
+
+  <!-- legend -->
+  <rect x="40" y="730" width="14" height="14" rx="3" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="60" y="742" font-size="13" fill="#5A6270">SEARCH</text>
+  <rect x="150" y="730" width="14" height="14" rx="3" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="170" y="742" font-size="13" fill="#5A6270">READ</text>
+  <rect x="250" y="730" width="14" height="14" rx="3" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="270" y="742" font-size="13" fill="#5A6270">WRITE</text>
+  <rect x="350" y="730" width="14" height="14" rx="3" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="370" y="742" font-size="13" fill="#5A6270">OTHER</text>
+  <text x="470" y="742" font-size="13" fill="#5A6270">审批 = destructive 走门禁</text>
+  <text x="700" y="742" font-size="13" fill="#5A6270">inline = run 线程执行</text>
+  <text x="40" y="782" font-size="13" fill="#5A6270">13 个工具全部由宿主实现并注册；引擎侧只依赖 Tool / ToolRegistry 接口。</text>
+</svg>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="t d">
+  <title id="t">图 1-2：一次对话请求的五个阶段</title>
+  <desc id="d">附件先经 /uploads 暂存，再以 JSON 调用 /chat 获得 202 与会话号；引擎异步运行并在工具与审批之间循环；客户端通过会话级 SSE 长连接接收增量事件，transcript 同步追加。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="620" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">一次对话请求：从附件到事件流</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">HTTP 受理与模型运行解耦；客户端只负责提交与观察，不参与循环推进</text>
+
+  <text x="130" y="178" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle">① 暂存</text>
+  <text x="315" y="178" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle">② 受理</text>
+  <text x="500" y="178" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle">③ 运行</text>
+  <text x="685" y="178" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle">④ 工具</text>
+  <text x="870" y="178" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle">⑤ 观察</text>
+
+  <rect id="s1" class="node" x="55" y="200" width="150" height="160" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="130" y="230" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s1">上传附件</text>
+  <text x="130" y="258" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="s1">POST /uploads</text>
+  <text x="130" y="282" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="s1">multipart 文件</text>
+  <text x="130" y="306" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="s1">落盘 upload/</text>
+  <text x="130" y="330" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="s1">返回相对路径</text>
+
+  <rect id="s2" class="node" x="240" y="200" width="150" height="160" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="315" y="230" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s2">发起对话</text>
+  <text x="315" y="258" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s2">POST /chat</text>
+  <text x="315" y="282" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s2">JSON: message</text>
+  <text x="315" y="306" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s2">+ session_id</text>
+  <text x="315" y="330" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s2">+ uploads[]</text>
+
+  <rect id="s3" class="node" x="425" y="200" width="150" height="160" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="500" y="230" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s3">异步运行</text>
+  <text x="500" y="258" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="s3">202 Accepted</text>
+  <text x="500" y="282" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="s3">AgentRuntime.run</text>
+  <text x="500" y="306" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="s3">Loop 多轮</text>
+  <text x="500" y="330" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="s3">transcript 追加</text>
+
+  <rect id="s4" class="node" x="610" y="200" width="150" height="160" rx="14" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="685" y="230" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s4">工具与审批</text>
+  <text x="685" y="258" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="s4">搜索 / 抓取</text>
+  <text x="685" y="282" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="s4">读写 / 解压</text>
+  <text x="685" y="306" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="s4">破坏性操作</text>
+  <text x="685" y="330" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="s4">等待用户裁决</text>
+
+  <rect id="s5" class="node" x="795" y="200" width="150" height="160" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="870" y="230" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s5">事件流</text>
+  <text x="870" y="258" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s5">GET /events</text>
+  <text x="870" y="282" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s5">Last-Event-ID</text>
+  <text x="870" y="306" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s5">增量 / 回放</text>
+  <text x="870" y="330" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s5">缺口 stream_reset</text>
+
+  <path class="flow" d="M 205 280 H 238" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 390 280 H 423" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 575 280 H 608" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 760 280 H 793" marker-end="url(#arrow)"/>
+
+  <text x="60" y="420" font-size="13" fill="#5A6270">接受请求只做校验与登记：创建/查找会话、解析附件引用、抢占运行许可，然后把任务提交到运行池。</text>
+  <text x="60" y="444" font-size="13" fill="#5A6270">同一会话同一时刻只允许一个 run：重复提交返回 409 session_busy；全局并发上限默认 8，超出返回 429。</text>
+  <text x="60" y="468" font-size="13" fill="#5A6270">transcript.jsonl 是事实源：每个用户/助手/工具消息按 seq 递增追加，SSE 只是它的实时投影。</text>
+
+  <rect id="note" class="node" x="60" y="500" width="880" height="72" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="500" y="528" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="note">两条独立通道</text>
+  <text x="500" y="552" font-size="13" fill="#333333" text-anchor="middle" data-box="note">POST 通道负责「改变状态」，SSE 通道负责「观察状态」；断线不影响运行，重连按事件号补齐。</text>
+</svg>

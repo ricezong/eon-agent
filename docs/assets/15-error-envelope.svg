@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 15-3：统一错误出口——状态码在抛出点决定，响应只留 code/message/request_id</title>
+  <desc id="desc">ApiException、参数解析、上传超限、SSE 断开与未预期异常都由 GlobalExceptionHandler 收敛；响应体固定为 code、message、request_id，堆栈与内部细节不返回客户端。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 15-3：统一错误出口——状态码在抛出点决定，响应只留 code/message/request_id</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">业务错误抛 ApiException；框架异常按类型归类；未知异常只回“服务内部错误”，堆栈留在服务端日志</text>
+
+  <rect id="s1" x="40" y="110" width="260" height="80" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="s1">ApiException</text>
+  <text x="56" y="160" font-size="13" fill="#8A4B22" data-box="s1">抛出点已带 HttpStatus + code</text>
+
+  <rect id="s2" x="40" y="210" width="260" height="80" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="236" font-size="14" font-weight="600" fill="#2B2F36" data-box="s2">参数 / JSON / 类型错误</text>
+  <text x="56" y="260" font-size="13" fill="#2B4A66" data-box="s2">校验、解析、IllegalArgument</text>
+
+  <rect id="s3" x="40" y="310" width="260" height="80" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="336" font-size="14" font-weight="600" fill="#2B2F36" data-box="s3">MaxUploadSizeExceeded</text>
+  <text x="56" y="360" font-size="13" fill="#2B4A66" data-box="s3">multipart 容器先拒绝</text>
+
+  <rect id="s4" x="40" y="410" width="260" height="80" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="436" font-size="14" font-weight="600" fill="#2B2F36" data-box="s4">SSE 异步断开</text>
+  <text x="56" y="460" font-size="13" fill="#5A6270" data-box="s4">客户端断开 / 异步超时</text>
+
+  <rect id="s5" x="40" y="510" width="260" height="80" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="536" font-size="14" font-weight="600" fill="#2B2F36" data-box="s5">未预期异常</text>
+  <text x="56" y="560" font-size="13" fill="#5E4A80" data-box="s5">NullPointer、IO、SQL…</text>
+
+  <rect id="h" x="350" y="110" width="300" height="480" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="366" y="140" font-size="15" font-weight="600" fill="#2B2F36" data-box="h">GlobalExceptionHandler</text>
+  <text x="366" y="176" font-size="13" fill="#2B4A66" data-box="h">ApiException → 原状态码</text>
+  <text x="366" y="222" font-size="13" fill="#2B4A66" data-box="h">参数类 → 400 bad_request</text>
+  <text x="366" y="268" font-size="13" fill="#2B4A66" data-box="h">上传超限 → 413</text>
+  <text x="366" y="314" font-size="13" fill="#2B4A66" data-box="h">SSE 断开 → 只记 debug</text>
+  <text x="366" y="360" font-size="13" fill="#2B4A66" data-box="h">其它 → 500 internal_error</text>
+  <text x="366" y="406" font-size="13" fill="#2B4A66" data-box="h">每个分支都显式声明 JSON</text>
+
+  <rect id="env" x="720" y="110" width="240" height="240" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="736" y="140" font-size="15" font-weight="600" fill="#2B2F36" data-box="env">ErrorResponse</text>
+  <text x="736" y="176" font-size="13" fill="#3F6B50" data-box="env">{</text>
+  <text x="736" y="202" font-size="13" fill="#3F6B50" data-box="env">"code": "session_not_found"</text>
+  <text x="736" y="228" font-size="13" fill="#3F6B50" data-box="env">"message": "会话不存在",</text>
+  <text x="736" y="254" font-size="13" fill="#3F6B50" data-box="env">"request_id": "..."</text>
+  <text x="736" y="280" font-size="13" fill="#3F6B50" data-box="env">}</text>
+  <text x="736" y="316" font-size="13" fill="#3F6B50" data-box="env">Jackson 全局 snake_case</text>
+
+  <rect id="rid" x="720" y="400" width="240" height="140" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="736" y="428" font-size="14" font-weight="600" fill="#2B2F36" data-box="rid">RequestIdFilter</text>
+  <text x="736" y="456" font-size="13" fill="#5A6270" data-box="rid">沿用 X-Request-Id（≤128）</text>
+  <text x="736" y="480" font-size="13" fill="#5A6270" data-box="rid">否则生成 UUID</text>
+  <text x="736" y="504" font-size="13" fill="#5A6270" data-box="rid">回写响应头并写入 MDC</text>
+  <text x="736" y="528" font-size="13" fill="#5A6270" data-box="rid">错误体从这里取 request_id</text>
+
+  <line x1="300" y1="150" x2="350" y2="150" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="250" x2="350" y2="250" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="350" x2="350" y2="350" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="450" x2="350" y2="450" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="550" x2="350" y2="550" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="650" y1="230" x2="720" y2="230" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="840" y1="400" x2="840" y2="350" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="850" y="380" font-size="13" fill="#5A6270">request_id</text>
+
+  <rect id="why" x="40" y="650" width="920" height="100" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="678" font-size="14" font-weight="600" fill="#2B2F36" data-box="why">不返回给客户端的东西</text>
+  <text x="56" y="704" font-size="13" fill="#5E4A80" data-box="why">异常堆栈、SQL 语句、文件绝对路径、外部服务响应正文——这些只进服务端日志，用 request_id 关联。</text>
+  <text x="56" y="728" font-size="13" fill="#5E4A80" data-box="why">401 是过滤器直接写出的例外；它同样复用 ErrorResponse 与 request_id，保持客户端解析口径一致。</text>
+
+  <text x="40" y="785" font-size="13" fill="#5A6270">server.error.include-message/stacktrace 都为 never，problemdetails 关闭：错误格式由应用自己定义，不随框架默认值漂移。</text>
+</svg>

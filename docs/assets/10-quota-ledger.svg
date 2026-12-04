@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 10-3：token 额度记账与幂等检查点</title>
+  <desc id="desc">会话累计用量是记账权威，三个时机触发 account；事务内按 checkpoint 求增量、插流水、加已用、推进检查点，重复结算由唯一约束兜底。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 10-3：token 额度记账与幂等检查点</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">会话累计用量是权威；按检查点求增量，同一事务写流水、加已用、推进检查点</text>
+
+  <!-- left authority and triggers -->
+  <rect id="auth" x="40" y="120" width="260" height="80" rx="14" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="56" y="146" font-size="14" font-weight="600" fill="#2B2F36" data-box="auth">会话累计用量（权威）</text>
+  <text x="56" y="170" font-size="13" fill="#2B4A66" data-box="auth">session.state().totalUsage()</text>
+  <text x="56" y="190" font-size="13" fill="#2B4A66" data-box="auth">input + output 一直累加</text>
+
+  <rect id="t1" x="40" y="230" width="260" height="56" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="253" font-size="13" font-weight="600" fill="#2B2F36" data-box="t1">pre-tool：每轮工具前</text>
+  <text x="56" y="273" font-size="13" fill="#5E4A80" data-box="t1">QuotaPreToolUseHook</text>
+
+  <rect id="t2" x="40" y="300" width="260" height="56" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="323" font-size="13" font-weight="600" fill="#2B2F36" data-box="t2">stop：循环将停时</text>
+  <text x="56" y="343" font-size="13" fill="#5E4A80" data-box="t2">QuotaStopHook</text>
+
+  <rect id="t3" x="40" y="370" width="260" height="56" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="393" font-size="13" font-weight="600" fill="#2B2F36" data-box="t3">run-finished：终态兜底</text>
+  <text x="56" y="413" font-size="13" fill="#5E4A80" data-box="t3">QuotaReconcileListener</text>
+
+  <line x1="300" y1="258" x2="340" y2="258" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="328" x2="340" y2="328" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="398" x2="340" y2="398" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- middle transaction -->
+  <rect id="tx" x="340" y="120" width="340" height="360" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="356" y="146" font-size="14" font-weight="600" fill="#2B2F36" data-box="tx">TokenQuotaRepository#account</text>
+  <text x="356" y="176" font-size="13" fill="#3F6B50" data-box="tx">① checkpoint(session) 读上次</text>
+  <text x="356" y="216" font-size="13" fill="#3F6B50" data-box="tx">② delta = current − last</text>
+  <text x="356" y="256" font-size="13" fill="#3F6B50" data-box="tx">③ delta ≤ 0 → 跳过</text>
+  <text x="356" y="296" font-size="13" fill="#3F6B50" data-box="tx">④ INSERT ledger（唯一约束）</text>
+  <text x="356" y="336" font-size="13" fill="#3F6B50" data-box="tx">⑤ UPDATE account.used += delta</text>
+  <text x="356" y="376" font-size="13" fill="#3F6B50" data-box="tx">⑥ UPSERT checkpoint</text>
+  <text x="356" y="414" font-size="13" fill="#5A6270" data-box="tx">同一事务：流水、汇总、检查点</text>
+  <text x="356" y="442" font-size="13" fill="#5A6270" data-box="tx">重复结算命中唯一键即跳过</text>
+
+  <line x1="680" y1="180" x2="710" y2="180" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- right outcomes -->
+  <rect id="v" x="710" y="120" width="250" height="120" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="726" y="146" font-size="14" font-weight="600" fill="#2B2F36" data-box="v">QuotaDto 视图</text>
+  <text x="726" y="170" font-size="13" fill="#2B4A66" data-box="v">total / used / remaining</text>
+  <text x="726" y="192" font-size="13" fill="#2B4A66" data-box="v">overdrawn / exhausted</text>
+  <text x="726" y="214" font-size="13" fill="#2B4A66" data-box="v">GET /api/v1/token-quota</text>
+
+  <rect id="pre" x="710" y="260" width="250" height="110" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="726" y="286" font-size="14" font-weight="600" fill="#2B2F36" data-box="pre">受理前 assertAvailable</text>
+  <text x="726" y="310" font-size="13" fill="#8A4B22" data-box="pre">耗尽 → 402</text>
+  <text x="726" y="332" font-size="13" fill="#8A4B22" data-box="pre">token_quota_exceeded</text>
+  <text x="726" y="354" font-size="13" fill="#8A4B22" data-box="pre">账本故障 → 503</text>
+
+  <rect id="hook" x="710" y="390" width="250" height="100" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="726" y="416" font-size="14" font-weight="600" fill="#2B2F36" data-box="hook">pre-tool 钩子结果</text>
+  <text x="726" y="440" font-size="13" fill="#8A4B22" data-box="hook">耗尽 → stop(ABORTED)</text>
+  <text x="726" y="462" font-size="13" fill="#8A4B22" data-box="hook">记账失败 → stop(ERROR)</text>
+
+  <rect id="adm" x="710" y="510" width="250" height="150" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="726" y="536" font-size="14" font-weight="600" fill="#2B2F36" data-box="adm">管理员操作</text>
+  <text x="726" y="560" font-size="13" fill="#5A6270" data-box="adm">POST /admin/quota/{id}/reset</text>
+  <text x="726" y="582" font-size="13" fill="#5A6270" data-box="adm">CLI grant / reset / reconcile</text>
+  <text x="726" y="604" font-size="13" fill="#5A6270" data-box="adm">全部写审计日志</text>
+  <text x="726" y="626" font-size="13" fill="#5A6270" data-box="adm">reset 保留流水</text>
+  <text x="726" y="648" font-size="13" fill="#5A6270" data-box="adm">reconcile 按流水重算</text>
+
+  <text x="40" y="710" font-size="13" fill="#5A6270">额度永久有效，不按周期重置；管理员 reset 只清 used，不删历史流水。</text>
+  <text x="40" y="738" font-size="13" fill="#5A6270">因此 reset 后执行 reconcile，会按流水把 used 重新加回来——排障时要先知道这个语义。</text>
+  <text x="40" y="766" font-size="13" fill="#5A6270">三个触发点都调用同一个 account：pre-tool 管“停下”，stop 管“收尾”，RunFinished 管“补齐”。</text>
+</svg>

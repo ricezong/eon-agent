@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" width="1000" height="780" role="img" aria-labelledby="t d">
+  <title id="t">图 1-3：能力版图</title>
+  <desc id="d">四组能力：检索与抓取、资源定位、文件与工作区、会话与治理。工具是宿主能力的主要载体，共 13 个宿主工具加引擎内置 todo_write。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="780" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">能力版图：四组工具，一个循环</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">模型决定「做什么」，工具决定「能做到什么」；治理能力决定「可以做到什么程度」</text>
+
+  <rect id="c1" class="node" x="60" y="110" width="410" height="270" rx="16" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="84" y="146" font-size="15" font-weight="600" fill="#2B2F36" data-box="c1">检索与抓取</text>
+  <text x="84" y="180" font-size="13" fill="#5A6270" data-box="c1">web_search：tavily / baidu 双源，topic=news 走新闻</text>
+  <text x="84" y="206" font-size="13" fill="#5A6270" data-box="c1">web_fetch：浏览器请求头、正文抽取、HTML 转 Markdown</text>
+  <text x="84" y="232" font-size="13" fill="#5A6270" data-box="c1">多轮检索交叉验证，按时间归并事件</text>
+  <text x="84" y="258" font-size="13" fill="#5A6270" data-box="c1">结果包 &lt;untrusted&gt; 标签，降低提示注入风险</text>
+  <text x="84" y="284" font-size="13" fill="#5A6270" data-box="c1">报告落盘 download/reports/，回答带来源</text>
+  <text x="84" y="330" font-size="13" fill="#5A6270" data-box="c1">代价：依赖外部检索质量与站点反爬策略</text>
+
+  <rect id="c2" class="node" x="530" y="110" width="410" height="270" rx="16" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="554" y="146" font-size="15" font-weight="600" fill="#2B2F36" data-box="c2">资源定位</text>
+  <text x="554" y="180" font-size="13" fill="#3F6B50" data-box="c2">music_search：第三方音乐入口 + 各平台搜索页</text>
+  <text x="554" y="206" font-size="13" fill="#3F6B50" data-box="c2">video_search：先给官方搜索页，拿到详情页再给解析地址</text>
+  <text x="554" y="232" font-size="13" fill="#3F6B50" data-box="c2">novel_search / comic_search：内置书源检索</text>
+  <text x="554" y="258" font-size="13" fill="#3F6B50" data-box="c2">按书名精确度与作者匹配排序、去重</text>
+  <text x="554" y="284" font-size="13" fill="#3F6B50" data-box="c2">只给可访问地址，不下载音视频与正文</text>
+  <text x="554" y="330" font-size="13" fill="#3F6B50" data-box="c2">代价：第三方链接的可用性与合规由站点决定</text>
+
+  <rect id="c3" class="node" x="60" y="410" width="410" height="270" rx="16" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="84" y="446" font-size="15" font-weight="600" fill="#2B2F36" data-box="c3">文件与工作区</text>
+  <text x="84" y="480" font-size="13" fill="#5E4A80" data-box="c3">read_file / list_dir：只读、分页、受大小上限约束</text>
+  <text x="84" y="506" font-size="13" fill="#5E4A80" data-box="c3">write / download / unzip：写入 download/</text>
+  <text x="84" y="532" font-size="13" fill="#5E4A80" data-box="c3">upload/ 是用户输入区：agent 只读，宿主摄入写入</text>
+  <text x="84" y="558" font-size="13" fill="#5E4A80" data-box="c3">解压校验路径穿越、符号链接与压缩比</text>
+  <text x="84" y="584" font-size="13" fill="#5E4A80" data-box="c3">大工具结果落盘 tool_results/，按引用读回</text>
+  <text x="84" y="630" font-size="13" fill="#5E4A80" data-box="c3">代价：单实例本地盘，容量与备份需自行运维</text>
+
+  <rect id="c4" class="node" x="530" y="410" width="410" height="270" rx="16" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="554" y="446" font-size="15" font-weight="600" fill="#2B2F36" data-box="c4">会话与治理</text>
+  <text x="554" y="480" font-size="13" fill="#8A4B22" data-box="c4">多轮 loop、轮次/预算上限、重复调用保护</text>
+  <text x="554" y="506" font-size="13" fill="#8A4B22" data-box="c4">SSE 回放、断线重连、缺口降级 stream_reset</text>
+  <text x="554" y="532" font-size="13" fill="#8A4B22" data-box="c4">破坏性操作审批、token 额度、sub 租户隔离</text>
+  <text x="554" y="558" font-size="13" fill="#8A4B22" data-box="c4">todo_write 清单、跨会话记忆、时间线报告</text>
+  <text x="554" y="584" font-size="13" fill="#8A4B22" data-box="c4">中断、steer、手动压缩、会话删除</text>
+  <text x="554" y="630" font-size="13" fill="#8A4B22" data-box="c4">代价：单实例假设，不能水平扩容</text>
+
+  <text x="60" y="726" font-size="13" fill="#5A6270">工具是宿主能力的主要载体：13 个宿主工具 + 引擎内置 todo_write；权限与配额是横切约束，不改变工具语义。</text>
+</svg>

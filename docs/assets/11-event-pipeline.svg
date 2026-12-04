@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" role="img" aria-labelledby="title desc">
+  <title id="title">图 11-1：从运行事件到浏览器帧</title>
+  <desc id="desc">引擎与宿主事件经 Spring 事件总线进入 EventFormatter，序列化为统一信封后写入会话通道缓冲，再由 SsePump 逐帧发送给浏览器。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="800" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 11-1：从运行事件到浏览器帧</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">事件先进入会话通道缓冲，SSE 只是订阅者：没有浏览器连接时 run 照常推进，重连后按水位补帧</text>
+
+  <rect id="src" x="40" y="110" width="210" height="220" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="src">事件源：Spring 总线</text>
+  <text x="56" y="168" font-size="13" fill="#3F6B50" data-box="src">引擎 RuntimeEvent</text>
+  <text x="56" y="192" font-size="13" fill="#3F6B50" data-box="src">Run / Turn / Delta</text>
+  <text x="56" y="216" font-size="13" fill="#3F6B50" data-box="src">Tool / Hook / Done</text>
+  <text x="56" y="240" font-size="13" fill="#3F6B50" data-box="src">RunFinished</text>
+  <text x="56" y="264" font-size="13" fill="#3F6B50" data-box="src">宿主 HostEvent</text>
+  <text x="56" y="288" font-size="13" fill="#3F6B50" data-box="src">Question / Approval</text>
+  <text x="56" y="312" font-size="13" fill="#3F6B50" data-box="src">Monitor / 关闭原因</text>
+
+  <rect id="fmt" x="270" y="110" width="220" height="220" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="286" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="fmt">EventFormatter</text>
+  <text x="286" y="168" font-size="13" fill="#2B4A66" data-box="fmt">统一信封：v / type</text>
+  <text x="286" y="192" font-size="13" fill="#2B4A66" data-box="fmt">session_id / turn</text>
+  <text x="286" y="216" font-size="13" fill="#2B4A66" data-box="fmt">timestamp / data</text>
+  <text x="286" y="240" font-size="13" fill="#2B4A66" data-box="fmt">RuntimeEvent 映射</text>
+  <text x="286" y="264" font-size="13" fill="#2B4A66" data-box="fmt">delta 上限 16,000 字符</text>
+  <text x="286" y="288" font-size="13" fill="#2B4A66" data-box="fmt">tool content ≤ 8,000</text>
+  <text x="286" y="312" font-size="13" fill="#2B4A66" data-box="fmt">HostEvent → 5 类</text>
+
+  <rect id="chan" x="510" y="110" width="220" height="220" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="526" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="chan">SessionChannel</text>
+  <text x="526" y="168" font-size="13" fill="#5E4A80" data-box="chan">publish 内串行</text>
+  <text x="526" y="192" font-size="13" fill="#5E4A80" data-box="chan">id = ++lastEventId</text>
+  <text x="526" y="216" font-size="13" fill="#5E4A80" data-box="chan">history 上限 2,000 帧</text>
+  <text x="526" y="240" font-size="13" fill="#5E4A80" data-box="chan">帧超限 → reset</text>
+  <text x="526" y="264" font-size="13" fill="#5E4A80" data-box="chan">subscribe：新流替旧流</text>
+  <text x="526" y="288" font-size="13" fill="#5E4A80" data-box="chan">replay：从 id + 1 起</text>
+  <text x="526" y="312" font-size="13" fill="#5E4A80" data-box="chan">gap：id &lt; first − 1</text>
+
+  <rect id="pump" x="750" y="110" width="210" height="220" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="766" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="pump">SsePump</text>
+  <text x="766" y="168" font-size="13" fill="#2B4A66" data-box="pump">queue 容量 512</text>
+  <text x="766" y="192" font-size="13" fill="#2B4A66" data-box="pump">先回放，再实时</text>
+  <text x="766" y="216" font-size="13" fill="#2B4A66" data-box="pump">15s 无帧发 ping</text>
+  <text x="766" y="240" font-size="13" fill="#2B4A66" data-box="pump">队列满 → 关闭连接</text>
+  <text x="766" y="264" font-size="13" fill="#2B4A66" data-box="pump">帧带 id / name / data</text>
+  <text x="766" y="288" font-size="13" fill="#2B4A66" data-box="pump">close → unsubscribe</text>
+  <text x="766" y="312" font-size="13" fill="#2B4A66" data-box="pump">emitter.complete()</text>
+
+  <line x1="250" y1="220" x2="270" y2="220" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="490" y1="220" x2="510" y2="220" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="730" y1="220" x2="750" y2="220" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="855" y1="330" x2="855" y2="370" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="browser" x="750" y="370" width="210" height="170" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="766" y="396" font-size="14" font-weight="600" fill="#2B2F36" data-box="browser">浏览器 fetch</text>
+  <text x="766" y="424" font-size="13" fill="#3F6B50" data-box="browser">fetch + Bearer token</text>
+  <text x="766" y="448" font-size="13" fill="#3F6B50" data-box="browser">Accept: SSE 类型</text>
+  <text x="766" y="472" font-size="13" fill="#3F6B50" data-box="browser">Last-Event-ID 增量</text>
+  <text x="766" y="496" font-size="13" fill="#3F6B50" data-box="browser">45s 看门狗重连</text>
+  <text x="766" y="520" font-size="13" fill="#3F6B50" data-box="browser">401 / 404 停止重连</text>
+
+  <rect id="fails" x="40" y="370" width="690" height="170" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="56" y="396" font-size="14" font-weight="600" fill="#2B2F36" data-box="fails">连接关闭与降级：每种都有明确出口</text>
+  <text x="56" y="424" font-size="13" fill="#8A4B22" data-box="fails">帧超限 → stream_reset</text>
+  <text x="56" y="448" font-size="13" fill="#8A4B22" data-box="fails">缓冲缺口 → stream_reset</text>
+  <text x="56" y="472" font-size="13" fill="#8A4B22" data-box="fails">队列满 512 帧 → 断开重连</text>
+  <text x="380" y="424" font-size="13" fill="#8A4B22" data-box="fails">emitter 60min 超时 → close</text>
+  <text x="380" y="448" font-size="13" fill="#8A4B22" data-box="fails">断连 60s → engine.interrupt</text>
+  <text x="380" y="472" font-size="13" fill="#8A4B22" data-box="fails">2h 无活动 → channel 清理</text>
+
+  <rect id="reg" x="40" y="590" width="920" height="64" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="616" font-size="14" font-weight="600" fill="#2B2F36" data-box="reg">SessionStreamRegistry</text>
+  <text x="56" y="640" font-size="13" fill="#5A6270" data-box="reg">channel 按 sessionId 复用 · RunFinished 释放许可 · 2h 清理 · 1s 断连检查</text>
+
+  <text x="40" y="700" font-size="13" fill="#5A6270">事件先进通道缓冲，SSE 只是订阅者：没有连接时 run 照常推进，重连后按 Last-Event-ID 补帧。</text>
+  <text x="40" y="728" font-size="13" fill="#5A6270">event_id 只在进程内单调；服务重启计数归零，前端检测到 id 回退就清空水位并从 transcript 恢复。</text>
+  <text x="40" y="756" font-size="13" fill="#5A6270">最后一帧 run_finished 不关流：同一会话的 SSE 连接跨多次 run 持续开放。</text>
+</svg>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" width="1000" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">图 7-1：一次 chat 请求的 JSON 组装</title>
+  <desc id="desc">OpenAiLlmClient 把上下文窗口序列化为 OpenAI 兼容的 messages 数组，附带工具 schema 与采样参数，并共享图片字节预算。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="760" fill="#FBFCFD"/>
+
+  <text x="40" y="48" font-size="20" font-weight="600" fill="#2B2F36">图 7-1：一次 chat 请求的 JSON 组装</text>
+  <text x="40" y="74" font-size="13" fill="#5A6270">OpenAiLlmClient#requestBody 把上下文窗口翻译成 OpenAI 兼容请求体</text>
+
+  <!-- 请求体外框（无 id，仅视觉容器） -->
+  <rect x="170" y="104" width="620" height="560" rx="16" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="190" y="132" font-size="13" fill="#5A6270">POST {baseUrl}/chat/completions</text>
+
+  <!-- 顶层参数胶囊 -->
+  <rect id="p1" class="cell" x="190" y="140" width="90" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="235" y="159" font-size="13" fill="#333333" text-anchor="middle" data-box="p1">model</text>
+  <rect id="p2" class="cell" x="290" y="140" width="110" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="345" y="159" font-size="13" fill="#333333" text-anchor="middle" data-box="p2">temperature</text>
+  <rect id="p3" class="cell" x="410" y="140" width="110" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="465" y="159" font-size="13" fill="#333333" text-anchor="middle" data-box="p3">max_tokens</text>
+  <rect id="p4" class="cell" x="530" y="140" width="100" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="580" y="159" font-size="13" fill="#333333" text-anchor="middle" data-box="p4">stream:true</text>
+  <rect id="p5" class="cell" x="640" y="140" width="130" height="28" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="705" y="159" font-size="13" fill="#333333" text-anchor="middle" data-box="p5">include_usage</text>
+
+  <!-- messages 表头 -->
+  <rect id="hmsg" class="cell" x="190" y="182" width="580" height="34" rx="12" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="204" y="204" font-size="14" font-weight="600" fill="#2B4A66" data-box="hmsg">messages[]（顺序即上下文顺序）</text>
+
+  <!-- 四种角色 -->
+  <rect id="c_sys" class="node" x="190" y="226" width="280" height="92" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="204" y="252" font-size="14" font-weight="600" fill="#2B2F36" data-box="c_sys">role=system</text>
+  <text x="204" y="274" font-size="13" fill="#5A6270" data-box="c_sys">content 为纯文本拼接</text>
+  <text x="204" y="296" font-size="13" fill="#5A6270" data-box="c_sys">稳定段与动态段都在此</text>
+
+  <rect id="c_usr" class="node" x="490" y="226" width="280" height="92" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="504" y="252" font-size="14" font-weight="600" fill="#2B2F36" data-box="c_usr">role=user</text>
+  <text x="504" y="274" font-size="13" fill="#5A6270" data-box="c_usr">纯文本或 content 数组</text>
+  <text x="504" y="296" font-size="13" fill="#5A6270" data-box="c_usr">图片转 data URL（共享预算）</text>
+
+  <rect id="c_ast" class="node" x="190" y="330" width="280" height="92" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="204" y="356" font-size="14" font-weight="600" fill="#2B2F36" data-box="c_ast">role=assistant</text>
+  <text x="204" y="378" font-size="13" fill="#5A6270" data-box="c_ast">文本为空时 content=null</text>
+  <text x="204" y="400" font-size="13" fill="#5A6270" data-box="c_ast">tool_calls 保留 id/name/args</text>
+
+  <rect id="c_tool" class="node" x="490" y="330" width="280" height="92" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="504" y="356" font-size="14" font-weight="600" fill="#2B2F36" data-box="c_tool">role=tool</text>
+  <text x="504" y="378" font-size="13" fill="#5A6270" data-box="c_tool">tool_call_id 对应调用</text>
+  <text x="504" y="400" font-size="13" fill="#5A6270" data-box="c_tool">content 为结果文本</text>
+
+  <!-- 图片预算 -->
+  <rect id="c_img" class="node" x="190" y="438" width="580" height="64" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="204" y="462" font-size="13" fill="#8A4B22" data-box="c_img">图片预算：requestImageMaxMb=20MB，一次请求内共享</text>
+  <text x="204" y="484" font-size="13" fill="#8A4B22" data-box="c_img">不可读或超预算的图片跳过，并插入占位文本</text>
+
+  <!-- tools -->
+  <rect id="htls" class="cell" x="190" y="514" width="580" height="34" rx="12" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="204" y="536" font-size="14" font-weight="600" fill="#5E4A80" data-box="htls">tools[]（仅注册表非空时输出）</text>
+
+  <rect id="c_tls" class="node" x="190" y="560" width="580" height="80" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="204" y="584" font-size="13" fill="#5E4A80" data-box="c_tls">type=function · function{name, description, parameters}</text>
+  <text x="204" y="606" font-size="13" fill="#5E4A80" data-box="c_tls">parameters 为 JSON Schema；EonToolSet 校验 ≤50 个、≤200KB</text>
+
+  <!-- 右侧连接参数 -->
+  <rect id="c_conn" class="node" x="820" y="182" width="140" height="240" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="834" y="208" font-size="14" font-weight="600" fill="#2B2F36" data-box="c_conn">连接与预算</text>
+  <text x="834" y="236" font-size="13" fill="#5A6270" data-box="c_conn">max_tokens</text>
+  <text x="834" y="258" font-size="13" fill="#333333" data-box="c_conn">12000</text>
+  <text x="834" y="280" font-size="13" fill="#5A6270" data-box="c_conn">timeout 300s</text>
+  <text x="834" y="302" font-size="13" fill="#5A6270" data-box="c_conn">connect 10s</text>
+  <text x="834" y="324" font-size="13" fill="#5A6270" data-box="c_conn">重定向</text>
+  <text x="834" y="346" font-size="13" fill="#333333" data-box="c_conn">NEVER</text>
+  <text x="834" y="368" font-size="13" fill="#5A6270" data-box="c_conn">首字节前重试</text>
+  <text x="834" y="390" font-size="13" fill="#333333" data-box="c_conn">1 次</text>
+
+  <!-- 左侧注释 -->
+  <text x="40" y="190" font-size="13" fill="#5A6270">消息来自</text>
+  <text x="40" y="212" font-size="13" fill="#5A6270">上下文装配器</text>
+  <text x="40" y="234" font-size="13" fill="#5A6270">（第 8 章）</text>
+  <path class="flow" d="M 150 200 L 188 200" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <text x="40" y="330" font-size="13" fill="#5A6270">非图片附件</text>
+  <text x="40" y="352" font-size="13" fill="#5A6270">只列清单路径</text>
+  <text x="40" y="374" font-size="13" fill="#5A6270">模型用工具读取</text>
+
+  <text x="40" y="560" font-size="13" fill="#5A6270">工具清单来自</text>
+  <text x="40" y="582" font-size="13" fill="#5A6270">宿主注册表</text>
+  <text x="40" y="604" font-size="13" fill="#5A6270">（第 9 章）</text>
+  <path class="flow" d="M 150 570 L 188 570" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <text x="40" y="700" font-size="13" fill="#5A6270">temperature 默认 0.7；tools 为空时整个字段省略。</text>
+  <text x="40" y="724" font-size="13" fill="#5A6270">附件清单与图片引用由第 8 章装配；图片按 data URL 内联，全请求共享 20MB。</text>
+</svg>

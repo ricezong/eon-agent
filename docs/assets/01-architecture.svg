@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900" role="img" aria-labelledby="t d">
+  <title id="t">图 1-1：Eon Agent 分层架构</title>
+  <desc id="d">内部前端经 REST 与 SSE 接入；web、chat、sse 组成接入层；对话治理、工具检索、基座存储三层能力；agent-engine 自动装配 AgentRuntime；底部为模型、文件、SQLite 与外部检索四类基础设施。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="900" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">Eon Agent：分层架构与运行边界</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">宿主负责接入、工具与存储；内核只做模型与工具的多轮循环</text>
+
+  <rect x="618" y="38" width="12" height="12" rx="3" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="636" y="48" font-size="13" fill="#5A6270">接入</text>
+  <rect x="700" y="38" width="12" height="12" rx="3" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="718" y="48" font-size="13" fill="#5A6270">能力</text>
+  <rect x="782" y="38" width="12" height="12" rx="3" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="800" y="48" font-size="13" fill="#5A6270">引擎</text>
+  <rect x="864" y="38" width="12" height="12" rx="3" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="882" y="48" font-size="13" fill="#5A6270">基座</text>
+
+  <rect id="client" class="node" x="90" y="112" width="820" height="64" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="500" y="138" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="client">内部前端（Vue 3 + Vite）· 任意 HTTP 客户端</text>
+  <text x="500" y="158" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="client">Authorization: Bearer &lt;identity-token&gt;；SSE 用 fetch 流读取</text>
+
+  <path class="flow" d="M 500 176 V 204" marker-end="url(#arrow)"/>
+
+  <rect id="access" class="node" x="90" y="206" width="820" height="86" rx="14" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="500" y="232" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="access">接入层：web/ 横切 · chat/ 受理 · sse/ 事件通道</text>
+  <text x="500" y="254" font-size="13" fill="#5A6270" text-anchor="middle" data-box="access">RequestIdFilter → UserIdentityFilter → ChatController → ChatService</text>
+  <text x="500" y="274" font-size="13" fill="#5A6270" text-anchor="middle" data-box="access">GET /sessions/{id}/events 保持会话级长连接，Last-Event-ID 回放</text>
+
+  <path class="flow" d="M 500 292 V 318" marker-end="url(#arrow)"/>
+
+  <rect id="cap1" class="node" x="60" y="320" width="280" height="132" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="200" y="348" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="cap1">对话与会话治理</text>
+  <text x="200" y="374" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap1">chat · session · quota</text>
+  <text x="200" y="396" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap1">interaction · monitor</text>
+  <text x="200" y="418" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap1">interrupt · steer · approve</text>
+
+  <rect id="cap2" class="node" x="360" y="320" width="280" height="132" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="500" y="348" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="cap2">工具与检索</text>
+  <text x="500" y="374" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap2">tool/{web,fs,media,agent}</text>
+  <text x="500" y="396" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap2">search · reader</text>
+  <text x="500" y="418" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap2">13 个宿主工具 + todo_write</text>
+
+  <rect id="cap3" class="node" x="660" y="320" width="280" height="132" rx="14" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="800" y="348" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="cap3">基座与存储</text>
+  <text x="800" y="374" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap3">storage/{db,transcript,artifact}</text>
+  <text x="800" y="396" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap3">file · memory · config · llm</text>
+  <text x="800" y="418" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="cap3">runtime：引擎装配</text>
+
+  <path class="flow" d="M 200 452 V 480" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 500 452 V 480" marker-end="url(#arrow)"/>
+  <path class="flow" d="M 800 452 V 480" marker-end="url(#arrow)"/>
+
+  <rect id="engine" class="node" x="90" y="482" width="820" height="104" rx="14" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="500" y="510" font-size="15" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="engine">agent-engine 1.0.0（自动装配，Spring 无关）</text>
+  <text x="500" y="534" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="engine">AgentRuntime：Loop · SessionManager · ContextAssembler · CompactionManager</text>
+  <text x="500" y="556" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="engine">ToolExecutor · HookChain · EventPublisher · 7 个必选端口</text>
+
+  <path class="flow" d="M 500 586 V 614" marker-end="url(#arrow)"/>
+
+  <rect id="inf1" class="node" x="50" y="616" width="215" height="110" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="157" y="644" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="inf1">OpenAiLlmClient</text>
+  <text x="157" y="668" font-size="13" fill="#333333" text-anchor="middle" data-box="inf1">OpenAI 兼容协议</text>
+  <text x="157" y="690" font-size="13" fill="#333333" text-anchor="middle" data-box="inf1">SSE 流式解析</text>
+  <text x="157" y="712" font-size="13" fill="#333333" text-anchor="middle" data-box="inf1">思考流 / 工具调用</text>
+
+  <rect id="inf2" class="node" x="285" y="616" width="215" height="110" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="392" y="644" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="inf2">会话文件</text>
+  <text x="392" y="668" font-size="13" fill="#333333" text-anchor="middle" data-box="inf2">transcript.jsonl</text>
+  <text x="392" y="690" font-size="13" fill="#333333" text-anchor="middle" data-box="inf2">state.json 快照</text>
+  <text x="392" y="712" font-size="13" fill="#333333" text-anchor="middle" data-box="inf2">download/ upload/</text>
+
+  <rect id="inf3" class="node" x="520" y="616" width="215" height="110" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="627" y="644" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="inf3">SQLite</text>
+  <text x="627" y="668" font-size="13" fill="#333333" text-anchor="middle" data-box="inf3">WAL，单实例</text>
+  <text x="627" y="690" font-size="13" fill="#333333" text-anchor="middle" data-box="inf3">会话索引 / 游标</text>
+  <text x="627" y="712" font-size="13" fill="#333333" text-anchor="middle" data-box="inf3">额度账户 / 审计</text>
+
+  <rect id="inf4" class="node" x="755" y="616" width="215" height="110" rx="14" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="862" y="644" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="inf4">外部检索</text>
+  <text x="862" y="668" font-size="13" fill="#333333" text-anchor="middle" data-box="inf4">Tavily / 百度千帆</text>
+  <text x="862" y="690" font-size="13" fill="#333333" text-anchor="middle" data-box="inf4">reader-engine 书源</text>
+  <text x="862" y="712" font-size="13" fill="#333333" text-anchor="middle" data-box="inf4">第三方解析站点</text>
+
+  <text x="60" y="800" font-size="13" fill="#5A6270">依赖方向：接入 → 能力 → 基座；引擎只依赖端口接口，适配器由宿主实现。</text>
+  <text x="60" y="824" font-size="13" fill="#5A6270">单进程、单实例：会话缓存、SSE 通道、SQLite 与本地文件都不跨实例共享。</text>
+</svg>

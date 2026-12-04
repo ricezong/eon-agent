@@ -3,7 +3,7 @@
 面向小团队（3–5 人）的全网资源检索助手：Java 17 + Spring Boot 3.5 后端提供 REST/SSE API，仓库内含内部前端模块 `frontend/`。
 以检索为核心手段，帮用户定位各类资源（视频、音乐、小说、漫画、新闻等），并对热点事件做带来源的完整时间线调研。
 引擎内核来自独立项目 `agent-engine`（坐标 `cn.kong.agent:agent-engine`），书源解析来自独立项目 `reader-engine`（坐标 `cn.kong:reader-engine`），均以普通 Maven 依赖从本地仓库解析，构建前需在各自工程 `mvn install`；
-本仓库负责工具实现与接入层，`mvn package` 会把可执行 jar 复制到 `deploy/`。
+本仓库负责工具实现与接入层，`mvn package` 在 `target/` 生成可执行 jar，部署前需手动复制/上传到 `deploy/`。
 
 服务端验签扫码身份 token（`Authorization: Bearer`），以验签后的 `sub` 隔离不同用户的会话、记忆与文件；
 服务本身不提供注册/登录、用户资料、角色、团队空间或会话共享。
@@ -23,7 +23,7 @@
 - 工具调度：READ/SEARCH 快池并行、写入慢池串行、结果按上下文余量动态阈值落盘（`read_file` 写时不落盘）、MICRO 对其余非只读工具旧结果补录落盘
 - 破坏性操作审批：`write_file`/`download_file`/`unzip_file` 执行前出舱审批，经 API 允许/拒绝，拒绝结果回填模型
 - 待办：引擎内置 `todo_write`，清单随快照 `state.json` 持久化；停止前若仍有未完成项，Stop 钩子注入提醒继续，连续 5 轮无变化时提示确认进展
-- 附件与多模态：附件在输入框暂存（chip/缩略图），与文字同条消息手动发送；超阈粘贴客户端整段转文件 chip；`POST /chat` multipart 捆绑受理，落盘归一化＋引用卡（消息体小、可压缩），图片降采样后以 ImageRef 进模型多模态内容块；全文经 `read_file` 按需分页取回
+- 附件与多模态：附件在输入框暂存（chip/缩略图），与文字同条消息手动发送；超阈粘贴客户端整段转文件 chip；`POST /uploads` multipart 上传返回引用，`POST /chat` JSON 携带 `uploads` 数组受理，落盘归一化＋引用卡（消息体小、可压缩），图片降采样后以 ImageRef 进模型多模态内容块；全文经 `read_file` 按需分页取回
 - SSE 事件流：会话级通道，引擎事件 + 宿主事件汇流，`Last-Event-ID` 回放、断线重连、缺口降级
 - 会话 transcript：JSONL 为事实源，可从 transcript 恢复
 - 会话隔离：验签后的 `sub` 作为隔离键，隔离会话、记忆与文件
@@ -141,7 +141,7 @@ java -jar target/eon-agent-1.0.0.jar
 
 | 接口 | 说明 |
 |---|---|
-| `POST /api/v1/chat` | multipart（message/session_id/files）发起对话：文字＋暂存附件一次受理，202 返回 `session_id`、`stream_url`、`title`；允许纯附件无文字 |
+| `POST /api/v1/chat` | JSON（message/session_id/uploads）发起对话：文字＋已上传附件一次受理，202 返回 `session_id`、`stream_url`、`title`；允许纯附件无文字。附件先经 `POST /api/v1/uploads` multipart（file、可选 session_id）上传 |
 | `GET /api/v1/sessions/{id}/events` | 会话级 SSE 事件流，跨 run 持续开放，带 `Last-Event-ID` 增量回放 |
 | `GET /api/v1/sessions` | 会话列表，游标分页，项含 running 运行态 |
 | `GET /api/v1/sessions/{id}` | 会话详情、transcript 消息、running 状态、上下文用量、待办清单；历史按 seq 尾页分页（`limit`、`before_seq`），`next_before_seq` 为更早一页上界，null 表示已到最早 |
@@ -161,7 +161,7 @@ java -jar target/eon-agent-1.0.0.jar
 | `GET /api/v1/admin/me` | 后管身份校验；非白名单返回 403 |
 | `GET /api/v1/admin/users` | 后管用户额度列表，`query` 模糊匹配用户标识 |
 | `POST /api/v1/admin/quota/{userId}/reset` | 后管重置指定用户已消耗额度，写审计 |
-| `GET /api/v1/health` | 公开健康检查：SQLite、磁盘、schema 版本 |
+| `GET /api/v1/health` | 公开健康检查：SQLite、磁盘状态 |
 
 SSE 信封为 `{v, type, session_id, turn?, timestamp, data}`；事件含引擎运行/模型/工具/治理事件；`content_block_delta` 带 `turn`/`block_index`，前端按块归约
 与宿主事件（`todos_updated`、`question_asked`、`question_closed`、`approval_requested`、
@@ -182,7 +182,7 @@ SSE 信封为 `{v, type, session_id, turn?, timestamp, data}`；事件含引擎�
 - 数据默认在 `./home/workspace`：SQLite、`{session}/transcript.jsonl`、`{session}/state.json`、工作区、记忆。
 - 工作区双根：`{session}/download/` 产出区（agent 读写，报告放 `download/reports/`）、`{session}/upload/` 用户输入区（agent 只读，宿主摄入写入）；工具与文件接口路径带显式根前缀；`tool_results/` 由系统引用读取。
 - 引擎快照 `state.json` 保存用量、压缩状态、轮次与待办清单。
-- SQLite schema v3（不含 users 表，`user_id` 即验签 `sub` 隔离键）。
+- SQLite 缺表即建，不做 schema 版本管理（不含 users 表，`user_id` 即验签 `sub` 隔离键）。
 - 单实例：会话缓存、SSE 通道、SQLite 和本地文件都不跨实例。
 - `message_count` 按 chat 请求累加，不是 transcript 消息条数。
 

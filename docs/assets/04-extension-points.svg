@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="t d">
+  <title id="t">图 4-2：四类扩展点与顺序</title>
+  <desc id="d">PromptSection 三个分节 order 为 0、10、20；AttachmentProvider 的 session_uploads 为 1100，位于尾部；两个额度钩子分别挂在工具前与结束；权限策略缺省为引擎实现。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  </style>
+  <rect x="0" y="0" width="1000" height="620" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">可选扩展点：谁在什么顺序参与组装</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">数字是 order()；分节按升序拼接，附件小于 1000 在头部、大于等于 1000 在尾部</text>
+
+  <rect id="row1" class="node" x="50" y="105" width="900" height="100" rx="14" fill="#F7F9FB" stroke="#E3E7EC"/>
+  <text x="70" y="140" font-size="14" font-weight="600" fill="#2B2F36" data-box="row1">PromptSection</text>
+  <text x="70" y="162" font-size="13" fill="#5A6270" data-box="row1">系统提示词分节</text>
+
+  <rect id="s1" class="node" x="250" y="122" width="200" height="66" rx="12" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="350" y="148" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s1">system · 0</text>
+  <text x="350" y="170" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s1">STABLE 系统提示词</text>
+
+  <rect id="s2" class="node" x="465" y="122" width="200" height="66" rx="12" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="565" y="148" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s2">environment · 10</text>
+  <text x="565" y="170" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s2">时间与可写目录</text>
+
+  <rect id="s3" class="node" x="680" y="122" width="200" height="66" rx="12" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="780" y="148" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="s3">memories · 20</text>
+  <text x="780" y="170" font-size="13" fill="#5A6270" text-anchor="middle" data-box="s3">当前用户长期记忆</text>
+
+  <rect id="row2" class="node" x="50" y="220" width="900" height="100" rx="14" fill="#F7F9FB" stroke="#E3E7EC"/>
+  <text x="70" y="255" font-size="14" font-weight="600" fill="#2B2F36" data-box="row2">AttachmentProvider</text>
+  <text x="70" y="277" font-size="13" fill="#5A6270" data-box="row2">运行时附件卡</text>
+
+  <rect id="a1" class="node" x="250" y="237" width="240" height="66" rx="12" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="370" y="263" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="a1">session_uploads · 1100</text>
+  <text x="370" y="285" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="a1">上传材料耐久卡（尾部）</text>
+
+  <rect id="row3" class="node" x="50" y="335" width="900" height="100" rx="14" fill="#F7F9FB" stroke="#E3E7EC"/>
+  <text x="70" y="370" font-size="14" font-weight="600" fill="#2B2F36" data-box="row3">Hook</text>
+  <text x="70" y="392" font-size="13" fill="#5A6270" data-box="row3">生命周期策略</text>
+
+  <rect id="h1" class="node" x="250" y="352" width="240" height="66" rx="12" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="370" y="378" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="h1">QuotaPreToolUseHook</text>
+  <text x="370" y="400" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="h1">工具调用前同步额度</text>
+
+  <rect id="h2" class="node" x="510" y="352" width="240" height="66" rx="12" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="630" y="378" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="h2">QuotaStopHook</text>
+  <text x="630" y="400" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="h2">结束前最终扣减与拦截</text>
+
+  <rect id="row4" class="node" x="50" y="450" width="900" height="100" rx="14" fill="#F7F9FB" stroke="#E3E7EC"/>
+  <text x="70" y="485" font-size="14" font-weight="600" fill="#2B2F36" data-box="row4">PermissionPolicy</text>
+  <text x="70" y="507" font-size="13" fill="#5A6270" data-box="row4">工具门禁</text>
+
+  <rect id="p1" class="node" x="250" y="467" width="300" height="66" rx="12" fill="#F0EAF9" stroke="#9878C8"/>
+  <text x="400" y="493" font-size="13" font-weight="600" fill="#2B2F36" text-anchor="middle" data-box="p1">DefaultPermissionPolicy（引擎缺省）</text>
+  <text x="400" y="515" font-size="13" fill="#5E4A80" text-anchor="middle" data-box="p1">destructive 且未自动批准 → ASK</text>
+
+  <text x="60" y="588" font-size="13" fill="#5A6270">宿主没有自定义 PermissionPolicy，因此破坏性工具一律走 ASK；这是 autoApproveDestructive(false) 的直接结果。</text>
+</svg>

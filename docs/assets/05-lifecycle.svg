@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" role="img" aria-labelledby="t d">
+  <title id="t">图 5-3：会话生命周期与缓存驻留</title>
+  <desc id="d">内存中的 Session 实例随 run 起止重新计时，空闲 30 分钟后被淘汰为 CLOSED；磁盘上的 transcript 与快照不受影响，下一次对话按需重建。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .node { stroke-width: 1.5; stroke-linejoin: round; }
+    .flow { fill: none; stroke: #8A919C; stroke-width: 1.5; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .sep { stroke: #E3E7EC; stroke-width: 1.5; stroke-dasharray: 5 5; }
+  </style>
+  <rect x="0" y="0" width="1000" height="600" fill="#FBFCFD"/>
+
+  <text x="48" y="52" font-size="20" font-weight="600" fill="#2B2F36">会话生命周期：内存可淘汰，磁盘是事实来源</text>
+  <text x="48" y="78" font-size="13" fill="#5A6270">同一个会话在「创建 → 对话 → 空闲淘汰 → 再次对话」四个时刻，内存与磁盘各发生了什么</text>
+
+  <text x="260" y="118" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle">t0 创建</text>
+  <text x="460" y="118" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle">t1 首次对话</text>
+  <text x="670" y="118" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle">t2 空闲 30 分钟</text>
+  <text x="865" y="118" font-size="14" font-weight="600" fill="#2B2F36" text-anchor="middle">t3 再次对话</text>
+
+  <line class="sep" x1="350" y1="132" x2="350" y2="490"/>
+  <line class="sep" x1="570" y1="132" x2="570" y2="490"/>
+  <line class="sep" x1="770" y1="132" x2="770" y2="490"/>
+
+  <text x="48" y="214" font-size="14" font-weight="600" fill="#2B2F36">内存</text>
+  <text x="48" y="234" font-size="13" fill="#5A6270">Session 实例</text>
+
+  <rect id="mem-t0" class="node" x="180" y="170" width="160" height="100" rx="12" fill="none" stroke="#9AA3AE" stroke-dasharray="6 4"/>
+  <text x="260" y="212" font-size="14" fill="#5A6270" text-anchor="middle" data-box="mem-t0">无内存实例</text>
+  <text x="260" y="236" font-size="13" fill="#5A6270" text-anchor="middle" data-box="mem-t0">create 只写数据库</text>
+
+  <rect id="mem-t1" class="node" x="360" y="170" width="200" height="100" rx="12" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="460" y="198" font-size="13" fill="#333333" text-anchor="middle" class="mono" data-box="mem-t1">acquire → RUNNING</text>
+  <text x="460" y="220" font-size="13" fill="#333333" text-anchor="middle" class="mono" data-box="mem-t1">release → IDLE</text>
+  <text x="460" y="244" font-size="13" fill="#5A6270" text-anchor="middle" data-box="mem-t1">retime：run 起止各一次</text>
+
+  <rect id="mem-t2" class="node" x="580" y="170" width="180" height="100" rx="12" fill="#FCEFE2" stroke="#D08A4E"/>
+  <text x="670" y="198" font-size="13" fill="#8A4B22" text-anchor="middle" class="mono" data-box="mem-t2">IDLE → CLOSED</text>
+  <text x="670" y="220" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="mem-t2">TTL 30 分钟到期</text>
+  <text x="670" y="244" font-size="13" fill="#8A4B22" text-anchor="middle" data-box="mem-t2">只清内存</text>
+
+  <rect id="mem-t3" class="node" x="780" y="170" width="170" height="100" rx="12" fill="#E9F1FA" stroke="#6E9CC9"/>
+  <text x="865" y="198" font-size="13" fill="#333333" text-anchor="middle" class="mono" data-box="mem-t3">cache miss → load</text>
+  <text x="865" y="220" font-size="13" fill="#333333" text-anchor="middle" data-box="mem-t3">回放 + restore</text>
+  <text x="865" y="244" font-size="13" fill="#5A6270" text-anchor="middle" data-box="mem-t3">回到 RUNNING</text>
+
+  <text x="48" y="384" font-size="14" font-weight="600" fill="#2B2F36">磁盘</text>
+  <text x="48" y="404" font-size="13" fill="#5A6270">DB / 转录 / 快照</text>
+
+  <rect id="disk-t0" class="node" x="180" y="350" width="160" height="100" rx="12" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="260" y="382" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t0">chat_sessions 行</text>
+  <text x="260" y="404" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t0">create 时插入</text>
+  <text x="260" y="426" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t0">title / 时间戳</text>
+
+  <rect id="disk-t1" class="node" x="360" y="350" width="200" height="100" rx="12" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="460" y="382" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t1">transcript.jsonl 追加</text>
+  <text x="460" y="404" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t1">state.json 原子快照</text>
+  <text x="460" y="426" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t1">tool_results/ 大结果</text>
+
+  <rect id="disk-t2" class="node" x="580" y="350" width="180" height="100" rx="12" fill="#F1F3F5" stroke="#9AA3AE"/>
+  <text x="670" y="382" font-size="13" fill="#333333" text-anchor="middle" data-box="disk-t2">无变化</text>
+  <text x="670" y="404" font-size="13" fill="#5A6270" text-anchor="middle" data-box="disk-t2">CLOSED 只清内存</text>
+  <text x="670" y="426" font-size="13" fill="#5A6270" text-anchor="middle" data-box="disk-t2">文件与 DB 保留</text>
+
+  <rect id="disk-t3" class="node" x="780" y="350" width="170" height="100" rx="12" fill="#E7F4EB" stroke="#6FAF87"/>
+  <text x="865" y="382" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t3">load 读取</text>
+  <text x="865" y="404" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t3">快照 + 重放</text>
+  <text x="865" y="426" font-size="13" fill="#3F6B50" text-anchor="middle" data-box="disk-t3">重建上下文窗口</text>
+
+  <text x="48" y="540" font-size="13" fill="#5A6270">读接口（list / get / history）只读缓存或存储，不 retime；只有 run 的开始与结束各 retime 一次，频繁查看不会把会话永久留在内存。</text>
+  <text x="48" y="562" font-size="13" fill="#5A6270">运行中（RUNNING / STOPPING）的 TTL 视为 Long.MAX_VALUE：不会逐出在途 run，避免同会话出现双实例。</text>
+</svg>

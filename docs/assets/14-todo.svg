@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 830" width="1000" height="830" role="img" aria-labelledby="title desc">
+  <title id="title">图 14-2：待办——引擎内置的工作清单，宿主只负责呈现</title>
+  <desc id="desc">todo_write 由 agent-engine 自动注册，按内容合并保留 id，整体替换待办；全部完成时清空。停止钩子最多提醒三次，停滞钩子每五轮检查一次，宿主通过 SSE 与会话详情呈现。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="830" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 14-2：待办——引擎内置的工作清单，宿主只负责呈现</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">todo_write 是引擎内置工具（第 14 个），按内容合并保留 id；全完成即清空，钩子负责收尾</text>
+
+  <rect id="t1" x="40" y="110" width="200" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="t1">① 模型调用</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="t1">todo_write</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="t1">content + status</text>
+  <text x="56" y="212" font-size="13" fill="#3F6B50" data-box="t1">pending/in_progress</text>
+
+  <rect id="t2" x="280" y="110" width="250" height="150" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="296" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="t2">② TodoWriteTool#execute</text>
+  <text x="296" y="160" font-size="13" fill="#2B4A66" data-box="t2">内容去空白、查重</text>
+  <text x="296" y="184" font-size="13" fill="#2B4A66" data-box="t2">按 content 复用旧 id</text>
+  <text x="296" y="208" font-size="13" fill="#2B4A66" data-box="t2">replaceTodos 整体替换</text>
+
+  <rect id="t3" x="570" y="110" width="210" height="150" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="586" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="t3">③ replaceTodos</text>
+  <text x="586" y="160" font-size="13" fill="#2B4A66" data-box="t3">写 SessionState</text>
+  <text x="586" y="184" font-size="13" fill="#2B4A66" data-box="t3">广播 TodosUpdated</text>
+  <text x="586" y="208" font-size="13" fill="#2B4A66" data-box="t3">立即写快照</text>
+  <text x="586" y="232" font-size="13" fill="#2B4A66" data-box="t3">todoRevision++</text>
+
+  <rect id="t4" x="820" y="120" width="140" height="110" rx="55" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="836" y="158" font-size="14" font-weight="600" fill="#2B2F36" data-box="t4">全部完成？</text>
+  <text x="836" y="186" font-size="13" fill="#5A6270" data-box="t4">是 → 清空</text>
+  <text x="836" y="210" font-size="13" fill="#5A6270" data-box="t4">否 → 保留</text>
+
+  <line x1="240" y1="170" x2="280" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="530" y1="170" x2="570" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="780" y1="170" x2="820" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="life" class="group" x="40" y="330" width="920" height="150" rx="16" fill="#FFFFFF" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="56" y="358" font-size="14" font-weight="600" fill="#2B2F36" data-box="life">引擎侧的生命周期与提醒（宿主不重复实现）</text>
+
+  <rect id="t5" x="60" y="375" width="290" height="85" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="76" y="401" font-size="14" font-weight="600" fill="#2B2F36" data-box="t5">全完成 → 清空清单</text>
+  <text x="76" y="425" font-size="13" fill="#5E4A80" data-box="t5">setTodos(List.of())</text>
+  <text x="76" y="449" font-size="13" fill="#5E4A80" data-box="t5">提示词槽与前端同步隐藏</text>
+
+  <rect id="t6" x="370" y="375" width="270" height="85" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="386" y="401" font-size="14" font-weight="600" fill="#2B2F36" data-box="t6">TodoStopHook</text>
+  <text x="386" y="425" font-size="13" fill="#8A4B22" data-box="t6">本 run 改过且有未完成</text>
+  <text x="386" y="449" font-size="13" fill="#8A4B22" data-box="t6">最多 3 次提醒</text>
+
+  <rect id="t7" x="660" y="375" width="280" height="85" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="676" y="401" font-size="14" font-weight="600" fill="#2B2F36" data-box="t7">TodoStallHook</text>
+  <text x="676" y="425" font-size="13" fill="#8A4B22" data-box="t7">连续 5 轮指纹不变</text>
+  <text x="676" y="449" font-size="13" fill="#8A4B22" data-box="t7">注入“确认进展”提醒</text>
+
+  <path class="flow" d="M 675 260 V 300 H 185 V 330" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="t8" x="40" y="520" width="300" height="120" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="546" font-size="14" font-weight="600" fill="#2B2F36" data-box="t8">⑧ SSE todos_updated</text>
+  <text x="56" y="574" font-size="13" fill="#3F6B50" data-box="t8">data.todos 数组</text>
+  <text x="56" y="598" font-size="13" fill="#3F6B50" data-box="t8">前端任务卡按状态渲染</text>
+
+  <rect id="t9" x="380" y="520" width="300" height="120" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="396" y="546" font-size="14" font-weight="600" fill="#2B2F36" data-box="t9">⑨ SessionDetailDto.todos</text>
+  <text x="396" y="574" font-size="13" fill="#3F6B50" data-box="t9">打开会话/断线恢复</text>
+  <text x="396" y="598" font-size="13" fill="#3F6B50" data-box="t9">与 SSE 同口径</text>
+
+  <rect id="t10" x="720" y="520" width="240" height="120" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="736" y="546" font-size="14" font-weight="600" fill="#2B2F36" data-box="t10">⑩ 快照持久化</text>
+  <text x="736" y="574" font-size="13" fill="#5A6270" data-box="t10">会话重建时恢复</text>
+  <text x="736" y="598" font-size="13" fill="#5A6270" data-box="t10">跨 run 存续</text>
+
+  <rect id="why" x="40" y="690" width="920" height="85" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="718" font-size="14" font-weight="600" fill="#2B2F36" data-box="why">为什么待办不进长期记忆</text>
+  <text x="56" y="746" font-size="13" fill="#5E4A80" data-box="why">待办是本次任务的执行状态，完成即清空；记忆是跨会话偏好，必须用户可控、可删。</text>
+
+  <text x="40" y="806" font-size="13" fill="#5A6270">上下文里的待办是独立 &lt;todo&gt; 槽：完成 [x]、进行中 [&gt;]、待开始 [ ]，每轮按当前清单重新渲染。</text>
+</svg>

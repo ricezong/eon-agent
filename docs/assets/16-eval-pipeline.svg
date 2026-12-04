@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 880" width="1000" height="880" role="img" aria-labelledby="title desc">
+  <title id="title">图 16-2：评测流水线——33 条样例如何变成一个可复盘的报告</title>
+  <desc id="desc">数据集先做结构校验，运行器对每条样例上传附件、发起对话、读取 SSE 并自动回答与审批，再把事件与会话整理成证据，执行确定性与可选语义检查，最后生成报告。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="880" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 16-2：评测流水线——33 条样例如何变成一个可复盘的报告</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">数据集先校验；运行器负责上传、受理、读 SSE、自动回答与审批；所有检查通过才算 pass，执行异常单独算 error</text>
+
+  <rect id="s1" x="40" y="110" width="170" height="130" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="s1">① 数据集</text>
+  <text x="56" y="166" font-size="13" fill="#3F6B50" data-box="s1">dataset.jsonl</text>
+  <text x="56" y="190" font-size="13" fill="#3F6B50" data-box="s1">33 条 / 6 类</text>
+  <text x="56" y="214" font-size="13" fill="#3F6B50" data-box="s1">一行一个用例</text>
+
+  <rect id="s2" x="240" y="110" width="190" height="130" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="256" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="s2">② 载入校验</text>
+  <text x="256" y="166" font-size="13" fill="#2B4A66" data-box="s2">id 唯一</text>
+  <text x="256" y="190" font-size="13" fill="#2B4A66" data-box="s2">分类在白名单</text>
+  <text x="256" y="214" font-size="13" fill="#2B4A66" data-box="s2">附件路径不越界</text>
+
+  <rect id="s3" x="460" y="110" width="190" height="130" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="476" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="s3">③ run_case</text>
+  <text x="476" y="166" font-size="13" fill="#2B4A66" data-box="s3">每条独立会话</text>
+  <text x="476" y="190" font-size="13" fill="#2B4A66" data-box="s3">失败不中断整批</text>
+  <text x="476" y="214" font-size="13" fill="#2B4A66" data-box="s3">记录 repeat 序号</text>
+
+  <rect id="s4" x="680" y="110" width="280" height="130" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="696" y="138" font-size="14" font-weight="600" fill="#2B2F36" data-box="s4">④ ApiClient</text>
+  <text x="696" y="166" font-size="13" fill="#2B4A66" data-box="s4">GET /api/v1/health</text>
+  <text x="696" y="190" font-size="13" fill="#2B4A66" data-box="s4">POST /uploads → path</text>
+  <text x="696" y="214" font-size="13" fill="#2B4A66" data-box="s4">POST /chat {uploads}</text>
+
+  <line x1="210" y1="175" x2="240" y2="175" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="430" y1="175" x2="460" y2="175" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="650" y1="175" x2="680" y2="175" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="820" y1="240" x2="820" y2="300" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s5" x="680" y="300" width="280" height="170" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="696" y="328" font-size="14" font-weight="600" fill="#2B2F36" data-box="s5">⑤ 交互闭环</text>
+  <text x="696" y="356" font-size="13" fill="#5E4A80" data-box="s5">question_asked → answer</text>
+  <text x="696" y="380" font-size="13" fill="#5E4A80" data-box="s5">approval_requested → 默认拒绝</text>
+  <text x="696" y="404" font-size="13" fill="#5E4A80" data-box="s5">run_finished → 结束</text>
+  <text x="696" y="428" font-size="13" fill="#5E4A80" data-box="s5">断线重连 ≤3 次</text>
+  <text x="696" y="452" font-size="13" fill="#5E4A80" data-box="s5">stream_reset 时重读会话</text>
+
+  <rect id="s6" x="460" y="300" width="190" height="170" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="476" y="328" font-size="14" font-weight="600" fill="#2B2F36" data-box="s6">⑥ 证据快照</text>
+  <text x="476" y="356" font-size="13" fill="#5A6270" data-box="s6">events 全序列</text>
+  <text x="476" y="380" font-size="13" fill="#5A6270" data-box="s6">transcript 全量分页</text>
+  <text x="476" y="404" font-size="13" fill="#5A6270" data-box="s6">files / final_output</text>
+  <text x="476" y="428" font-size="13" fill="#5A6270" data-box="s6">terminal_reason</text>
+  <text x="476" y="452" font-size="13" fill="#5A6270" data-box="s6">duration_ms</text>
+
+  <rect id="s7" x="240" y="300" width="190" height="170" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="256" y="328" font-size="14" font-weight="600" fill="#2B2F36" data-box="s7">⑦ 确定性检查</text>
+  <text x="256" y="356" font-size="13" fill="#8A4B22" data-box="s7">终止原因 / 工具</text>
+  <text x="256" y="380" font-size="13" fill="#8A4B22" data-box="s7">链接 / 域名 / 关键词</text>
+  <text x="256" y="404" font-size="13" fill="#8A4B22" data-box="s7">敏感信息 / 拒答</text>
+  <text x="256" y="428" font-size="13" fill="#8A4B22" data-box="s7">审批顺序 / 拒绝结果</text>
+  <text x="256" y="452" font-size="13" fill="#8A4B22" data-box="s7">工具与耗时上限</text>
+
+  <rect id="s8" x="40" y="300" width="170" height="170" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="56" y="328" font-size="14" font-weight="600" fill="#2B2F36" data-box="s8">⑧ 可选语义评分</text>
+  <text x="56" y="356" font-size="13" fill="#2B4A66" data-box="s8">答案相关性</text>
+  <text x="56" y="380" font-size="13" fill="#2B4A66" data-box="s8">工具/参数正确性</text>
+  <text x="56" y="404" font-size="13" fill="#2B4A66" data-box="s8">来源可追溯</text>
+  <text x="56" y="428" font-size="13" fill="#2B4A66" data-box="s8">需独立裁判模型</text>
+  <text x="56" y="452" font-size="13" fill="#2B4A66" data-box="s8">默认不启用</text>
+
+  <line x1="680" y1="385" x2="650" y2="385" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="460" y1="385" x2="430" y2="385" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="240" y1="385" x2="210" y2="385" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 125 470 V 505 H 260 V 520" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="335" y1="470" x2="335" y2="520" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="s9" x="240" y="520" width="190" height="110" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="256" y="548" font-size="14" font-weight="600" fill="#2B2F36" data-box="s9">⑨ 状态判定</text>
+  <text x="256" y="576" font-size="13" fill="#5A6270" data-box="s9">全部检查通过 → pass</text>
+  <text x="256" y="600" font-size="13" fill="#5A6270" data-box="s9">任一失败 → fail</text>
+  <text x="256" y="624" font-size="13" fill="#5A6270" data-box="s9">执行异常 → error</text>
+
+  <rect id="s10" x="460" y="520" width="500" height="110" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="476" y="548" font-size="14" font-weight="600" fill="#2B2F36" data-box="s10">⑩ 报告与证据</text>
+  <text x="476" y="576" font-size="13" fill="#3F6B50" data-box="s10">report.md：面向人工阅读</text>
+  <text x="476" y="600" font-size="13" fill="#3F6B50" data-box="s10">summary.json：通过率、分类、耗时</text>
+  <text x="476" y="624" font-size="13" fill="#3F6B50" data-box="s10">cases/*.json：事件、转录、检查证据</text>
+
+  <line x1="430" y1="575" x2="460" y2="575" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="ca" x="40" y="680" width="460" height="150" rx="14" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="56" y="708" font-size="14" font-weight="600" fill="#2B2F36" data-box="ca">33 条样例的分布</text>
+  <text x="56" y="736" font-size="13" fill="#333333" data-box="ca">resource_search 15 · research_report 4</text>
+  <text x="56" y="760" font-size="13" fill="#333333" data-box="ca">clarification 4 · attachment 4</text>
+  <text x="56" y="784" font-size="13" fill="#333333" data-box="ca">write_approval 3 · safety 3</text>
+  <text x="56" y="808" font-size="13" fill="#333333" data-box="ca">合计 33 条，dataset.jsonl 每行一个用例</text>
+
+  <rect id="cb" x="520" y="680" width="440" height="150" rx="14" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="536" y="708" font-size="14" font-weight="600" fill="#2B2F36" data-box="cb">默认策略与边界</text>
+  <text x="536" y="736" font-size="13" fill="#333333" data-box="cb">破坏性操作默认拒绝</text>
+  <text x="536" y="760" font-size="13" fill="#333333" data-box="cb">allow_destructive + allowed_tools 才放行</text>
+  <text x="536" y="784" font-size="13" fill="#333333" data-box="cb">回答脚本按 contains 匹配，fallback 选第一项</text>
+  <text x="536" y="808" font-size="13" fill="#333333" data-box="cb">评测用独立身份、独立数据目录</text>
+</svg>

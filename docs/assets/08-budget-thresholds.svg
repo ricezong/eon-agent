@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">图 8-2：上下文预算与两条水位线</title>
+  <desc id="desc">400k 窗口先扣 12k 输出预留，再按 5% 与固定值取大得到安全边际，自动压缩阈值约 368.6k；40k 起先做 MICRO 掩码。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="660" fill="#FBFCFD"/>
+
+  <text x="40" y="48" font-size="20" font-weight="600" fill="#2B2F36">图 8-2：上下文预算与两条水位线</text>
+  <text x="40" y="74" font-size="13" fill="#5A6270">ContextBudget 用「窗口 − 输出预留 − 安全边际」推导自动压缩阈值，MICRO 另有一条更早的 40k 触发线</text>
+
+  <text x="60" y="120" font-size="13" fill="#5A6270">窗口水位（tokens）</text>
+
+  <!-- 水位条 -->
+  <rect x="60" y="160" width="84" height="14" rx="4" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <rect x="144" y="160" width="690" height="14" rx="4" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <rect x="834" y="160" width="41" height="14" rx="4" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <rect x="875" y="160" width="25" height="14" rx="4" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+
+  <path d="M 60 152 L 60 182 M 144 152 L 144 182 M 834 152 L 834 182 M 875 152 L 875 182 M 900 152 L 900 182" fill="none" stroke="#8A919C" stroke-width="1.5"/>
+
+  <text x="60" y="200" font-size="13" fill="#333333" text-anchor="middle">0</text>
+  <text x="144" y="200" font-size="13" fill="#333333" text-anchor="middle">40,000</text>
+  <text x="144" y="220" font-size="13" fill="#5A6270" text-anchor="middle">MICRO</text>
+  <text x="900" y="200" font-size="13" fill="#333333" text-anchor="end">400,000</text>
+  <text x="900" y="148" font-size="13" fill="#5A6270" text-anchor="end">窗口上限</text>
+  <text x="834" y="220" font-size="13" fill="#333333" text-anchor="middle">368,600</text>
+  <text x="834" y="240" font-size="13" fill="#5A6270" text-anchor="middle">AUTO 阈值</text>
+
+  <!-- 12k 预留括线 -->
+  <path d="M 875 148 L 875 140 L 900 140 L 900 148" fill="none" stroke="#8A919C" stroke-width="1.5"/>
+  <text x="887" y="132" font-size="13" fill="#8A4B22" text-anchor="middle">12k 预留</text>
+
+  <!-- 预算表 -->
+  <rect id="th1" class="cell" x="60" y="250" width="200" height="36" rx="10" fill="#DCEAF8" stroke="#5B8FC4" stroke-width="1.5"/>
+  <text x="74" y="273" font-size="14" font-weight="600" fill="#2B4A66" data-box="th1">指标</text>
+  <rect id="th2" class="cell" x="270" y="250" width="140" height="36" rx="10" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="284" y="273" font-size="14" font-weight="600" fill="#3F6B50" data-box="th2">默认值</text>
+  <rect id="th3" class="cell" x="420" y="250" width="520" height="36" rx="10" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="434" y="273" font-size="14" font-weight="600" fill="#5E4A80" data-box="th3">公式 / 含义</text>
+
+  <rect x="60" y="292" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="315" font-size="13" fill="#333333">有效窗口</text>
+  <text x="284" y="315" font-size="13" fill="#333333">400,000</text>
+  <text x="434" y="315" font-size="13" fill="#5A6270">max-context-tokens；≤0 关闭压缩</text>
+
+  <rect x="60" y="334" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="357" font-size="13" fill="#333333">输出预留</text>
+  <text x="284" y="357" font-size="13" fill="#333333">12,000</text>
+  <text x="434" y="357" font-size="13" fill="#5A6270">output-reserve-tokens，先从窗口扣除</text>
+
+  <rect x="60" y="376" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="399" font-size="13" fill="#333333">可用输入</text>
+  <text x="284" y="399" font-size="13" fill="#333333">388,000</text>
+  <text x="434" y="399" font-size="13" fill="#5A6270">有效窗口 − 输出预留</text>
+
+  <rect x="60" y="418" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="441" font-size="13" fill="#333333">安全边际</text>
+  <text x="284" y="441" font-size="13" fill="#333333">19,400</text>
+  <text x="434" y="441" font-size="13" fill="#5A6270">max(13,000, 5% × 388,000)</text>
+
+  <rect x="60" y="460" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="483" font-size="13" fill="#333333">自动压缩阈值</text>
+  <text x="284" y="483" font-size="13" fill="#333333">368,600</text>
+  <text x="434" y="483" font-size="13" fill="#5A6270">可用输入 − 安全边际</text>
+
+  <rect x="60" y="502" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="525" font-size="13" fill="#333333">MICRO 触发</text>
+  <text x="284" y="525" font-size="13" fill="#333333">40,000</text>
+  <text x="434" y="525" font-size="13" fill="#5A6270">micro-protection-threshold-tokens</text>
+
+  <rect x="60" y="544" width="880" height="36" rx="10" fill="#F7F9FB" stroke="#E3E7EC" stroke-width="1.5"/>
+  <text x="74" y="567" font-size="13" fill="#333333">尾部保护</text>
+  <text x="284" y="567" font-size="13" fill="#333333">12 块</text>
+  <text x="434" y="567" font-size="13" fill="#5A6270">tail-guard-blocks，保护区不参与回收</text>
+
+  <text x="40" y="612" font-size="13" fill="#5A6270">默认值来自 application.yml 的 agent.engine.budget / window / compaction 段；宿主把输出预留调成 12,000。</text>
+  <text x="40" y="636" font-size="13" fill="#5A6270">阈值是动态计算的：改窗口、输出预留或安全比例，都会同时移动 AUTO 与 MICRO 两条水位线。</text>
+</svg>

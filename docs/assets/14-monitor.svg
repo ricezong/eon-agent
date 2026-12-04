@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850" role="img" aria-labelledby="title desc">
+  <title id="title">图 14-3：任务监控——从事实源重建投影，按版本刷新</title>
+  <desc id="desc">transcript、工作区文件与引擎 recap 是事实；TaskMonitorService 按会话版本重建分类投影并缓存；工具完成、运行结束与压缩事件只把版本递增并通过 SSE 通知前端拉取。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="850" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 14-3：任务监控——从事实源重建投影，按版本刷新</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">transcript + 工作区 + recap 是事实；monitor DTO 是可重建投影；事件只推版本与变化分类</text>
+
+  <rect id="p1" x="40" y="110" width="280" height="140" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="p1">① 事实源</text>
+  <text x="56" y="164" font-size="13" fill="#5E4A80" data-box="p1">transcript 全量</text>
+  <text x="56" y="188" font-size="13" fill="#5E4A80" data-box="p1">工作区文件</text>
+  <text x="56" y="212" font-size="13" fill="#5E4A80" data-box="p1">engine.recap</text>
+
+  <rect id="p2" x="360" y="110" width="280" height="140" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="376" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="p2">② TaskMonitorService#build</text>
+  <text x="376" y="160" font-size="13" fill="#2B4A66" data-box="p2">replay(sessionId, 1)</text>
+  <text x="376" y="184" font-size="13" fill="#2B4A66" data-box="p2">收集来源/网页/产出</text>
+  <text x="376" y="208" font-size="13" fill="#2B4A66" data-box="p2">文件存在性对账</text>
+
+  <rect id="p3" x="680" y="110" width="280" height="140" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="696" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="p3">③ TaskMonitorDto</text>
+  <text x="696" y="160" font-size="13" fill="#2B4A66" data-box="p3">recap / environment</text>
+  <text x="696" y="184" font-size="13" fill="#2B4A66" data-box="p3">outputs / browsedPages</text>
+  <text x="696" y="208" font-size="13" fill="#2B4A66" data-box="p3">sources</text>
+
+  <line x1="320" y1="180" x2="360" y2="180" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="640" y1="180" x2="680" y2="180" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="p4" x="40" y="340" width="300" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="366" font-size="14" font-weight="600" fill="#2B2F36" data-box="p4">④ GET /sessions/{id}/monitor</text>
+  <text x="56" y="394" font-size="13" fill="#3F6B50" data-box="p4">guard.require 归属</text>
+  <text x="56" y="418" font-size="13" fill="#3F6B50" data-box="p4">版本未变 → 命中缓存</text>
+  <text x="56" y="442" font-size="13" fill="#3F6B50" data-box="p4">变 → 重建并缓存</text>
+
+  <rect id="p5" x="380" y="340" width="280" height="140" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="396" y="366" font-size="14" font-weight="600" fill="#2B2F36" data-box="p5">⑤ 事件递增版本</text>
+  <text x="396" y="394" font-size="13" fill="#8A4B22" data-box="p5">ToolExecutionFinished</text>
+  <text x="396" y="418" font-size="13" fill="#8A4B22" data-box="p5">RunFinished</text>
+  <text x="396" y="442" font-size="13" fill="#8A4B22" data-box="p5">CompactionApplied</text>
+
+  <rect id="p6" x="700" y="340" width="260" height="140" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="716" y="366" font-size="14" font-weight="600" fill="#2B2F36" data-box="p6">⑥ MonitorUpdated</text>
+  <text x="716" y="394" font-size="13" fill="#5E4A80" data-box="p6">version + sections</text>
+  <text x="716" y="418" font-size="13" fill="#5E4A80" data-box="p6">SSE monitor_updated</text>
+  <text x="716" y="442" font-size="13" fill="#5E4A80" data-box="p6">前端按版本刷新</text>
+
+  <line x1="660" y1="410" x2="700" y2="410" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="p7" x="40" y="560" width="300" height="130" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="56" y="586" font-size="14" font-weight="600" fill="#2B2F36" data-box="p7">⑦ 前端 monitor store</text>
+  <text x="56" y="614" font-size="13" fill="#5A6270" data-box="p7">load / refresh</text>
+  <text x="56" y="638" font-size="13" fill="#5A6270" data-box="p7">版本单调丢弃旧响应</text>
+  <text x="56" y="662" font-size="13" fill="#5A6270" data-box="p7">切会话 clear</text>
+
+  <rect id="p8" x="380" y="560" width="280" height="130" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="396" y="586" font-size="14" font-weight="600" fill="#2B2F36" data-box="p8">⑧ 分类面板</text>
+  <text x="396" y="614" font-size="13" fill="#2B4A66" data-box="p8">来源 / 网页查询 / 产出</text>
+  <text x="396" y="638" font-size="13" fill="#2B4A66" data-box="p8">回顾 / 环境</text>
+  <text x="396" y="662" font-size="13" fill="#2B4A66" data-box="p8">与工作区文件对账</text>
+
+  <rect id="p9" x="700" y="560" width="260" height="130" rx="14" fill="#FCEFE2" stroke="#D08A4E" stroke-width="1.5"/>
+  <text x="716" y="586" font-size="14" font-weight="600" fill="#2B2F36" data-box="p9">⑨ 已知边界</text>
+  <text x="716" y="614" font-size="13" fill="#8A4B22" data-box="p9">重启 version 归零</text>
+  <text x="716" y="638" font-size="13" fill="#8A4B22" data-box="p9">同会话可能留旧投影</text>
+  <text x="716" y="662" font-size="13" fill="#8A4B22" data-box="p9">缓存不随删除清理</text>
+
+  <path class="flow" d="M 190 480 V 560" fill="none" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="why" x="40" y="720" width="920" height="90" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="748" font-size="14" font-weight="600" fill="#2B2F36" data-box="why">投影不是事实源</text>
+  <text x="56" y="772" font-size="13" fill="#5E4A80" data-box="why">清掉缓存、重启进程，都能从 transcript 重建；因此可以加字段、改分类，而不迁移数据。</text>
+  <text x="56" y="796" font-size="13" fill="#5E4A80" data-box="why">recap 只在压缩成功时更新（≤150 字符），短会话可能为空，界面要允许“暂无回顾”。</text>
+
+  <text x="40" y="832" font-size="13" fill="#5A6270">monitor_updated 只带 version 与 sections，不带完整投影，避免把大 JSON 塞进 SSE 单帧。</text>
+</svg>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 820" width="1000" height="820" role="img" aria-labelledby="title desc">
+  <title id="title">图 12-1：附件两段式：先上传落盘，再按引用发送</title>
+  <desc id="desc">multipart 上传先建立会话并写入 upload/，返回相对路径引用；chat 只发 JSON 引用，受理时据文件重新探测类型与大小并重建 ContentRef。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8A919C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+  <rect x="0" y="0" width="1000" height="820" fill="#FBFCFD"/>
+
+  <text x="40" y="44" font-size="20" font-weight="600" fill="#2B2F36">图 12-1：附件两段式——先上传落盘，再按引用发送</text>
+  <text x="40" y="70" font-size="13" fill="#5A6270">字节只走一次 multipart；chat 只带 JSON 引用，受理时服务端按文件重新建 ContentRef</text>
+
+  <rect id="b1" x="40" y="110" width="180" height="120" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="b1">① 选择文件</text>
+  <text x="56" y="164" font-size="13" fill="#3F6B50" data-box="b1">POST /uploads</text>
+  <text x="56" y="188" font-size="13" fill="#3F6B50" data-box="b1">multipart</text>
+  <text x="56" y="212" font-size="13" fill="#3F6B50" data-box="b1">file + session_id?</text>
+
+  <rect id="up" x="250" y="110" width="230" height="200" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="266" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="up">② UploadService#upload</text>
+  <text x="266" y="164" font-size="13" fill="#2B4A66" data-box="up">缺省 session_id 先建会话</text>
+  <text x="266" y="188" font-size="13" fill="#2B4A66" data-box="up">标题取文件名</text>
+  <text x="266" y="212" font-size="13" fill="#2B4A66" data-box="up">ingestUpload 摄入</text>
+  <text x="266" y="236" font-size="13" fill="#2B4A66" data-box="up">写 upload/，返回引用</text>
+  <text x="266" y="260" font-size="13" fill="#2B4A66" data-box="up">图片最长边 2048 降采样</text>
+  <text x="266" y="284" font-size="13" fill="#2B4A66" data-box="up">超限 → 400 拒绝</text>
+
+  <rect id="store" x="510" y="110" width="210" height="136" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="526" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="store">upload/ 输入区</text>
+  <text x="526" y="164" font-size="13" fill="#5E4A80" data-box="store">UUID-原名，字节真相源</text>
+  <text x="526" y="188" font-size="13" fill="#5E4A80" data-box="store">agent 工具只读</text>
+
+  <rect id="dto" x="750" y="110" width="210" height="136" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="766" y="136" font-size="14" font-weight="600" fill="#2B2F36" data-box="dto">③ UploadRefDto</text>
+  <text x="766" y="164" font-size="13" fill="#3F6B50" data-box="dto">sessionId / path</text>
+  <text x="766" y="188" font-size="13" fill="#3F6B50" data-box="dto">kind / mediaType</text>
+  <text x="766" y="212" font-size="13" fill="#3F6B50" data-box="dto">size / name</text>
+
+  <line x1="220" y1="170" x2="250" y2="170" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="480" y1="168" x2="510" y2="168" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="720" y1="168" x2="750" y2="168" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="b2" x="40" y="400" width="200" height="140" rx="14" fill="#E7F4EB" stroke="#6FAF87" stroke-width="1.5"/>
+  <text x="56" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="b2">④ 发送消息</text>
+  <text x="56" y="454" font-size="13" fill="#3F6B50" data-box="b2">POST /api/v1/chat</text>
+  <text x="56" y="478" font-size="13" fill="#3F6B50" data-box="b2">JSON 带 message</text>
+  <text x="56" y="502" font-size="13" fill="#3F6B50" data-box="b2">uploads 数组</text>
+  <text x="56" y="526" font-size="13" fill="#3F6B50" data-box="b2">不重复传字节</text>
+
+  <rect id="resolve" x="270" y="400" width="300" height="220" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="286" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="resolve">⑤ resolveRefs：重建引用</text>
+  <text x="286" y="454" font-size="13" fill="#2B4A66" data-box="resolve">仅接受 upload/ 前缀</text>
+  <text x="286" y="478" font-size="13" fill="#2B4A66" data-box="resolve">workspace.resolve 校验存在性</text>
+  <text x="286" y="502" font-size="13" fill="#2B4A66" data-box="resolve">realpath + 符号链接校验</text>
+  <text x="286" y="526" font-size="13" fill="#2B4A66" data-box="resolve">MediaTypes.probe 重新探测</text>
+  <text x="286" y="550" font-size="13" fill="#2B4A66" data-box="resolve">size / displayName 据文件重导</text>
+  <text x="286" y="574" font-size="13" fill="#2B4A66" data-box="resolve">客户端元数据一律不信</text>
+  <text x="286" y="598" font-size="13" fill="#2B4A66" data-box="resolve">engine.run 带 ContentRef</text>
+
+  <rect id="run" x="600" y="400" width="170" height="120" rx="14" fill="#E9F1FA" stroke="#6E9CC9" stroke-width="1.5"/>
+  <text x="616" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="run">⑥ AgentRuntime</text>
+  <text x="616" y="454" font-size="13" fill="#2B4A66" data-box="run">run 消息只带指针</text>
+  <text x="616" y="478" font-size="13" fill="#2B4A66" data-box="run">字节留给 read_file</text>
+
+  <rect id="tr" x="800" y="400" width="160" height="120" rx="14" fill="#F1F3F5" stroke="#9AA3AE" stroke-width="1.5"/>
+  <text x="816" y="426" font-size="14" font-weight="600" fill="#2B2F36" data-box="tr">transcript</text>
+  <text x="816" y="454" font-size="13" fill="#5A6270" data-box="tr">只存路径/类型/大小</text>
+  <text x="816" y="478" font-size="13" fill="#5A6270" data-box="tr">刷新后重取字节</text>
+
+  <line x1="240" y1="470" x2="270" y2="470" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="570" y1="460" x2="600" y2="460" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="770" y1="460" x2="800" y2="460" stroke="#8A919C" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect id="why" x="40" y="660" width="920" height="88" rx="14" fill="#F0EAF9" stroke="#9878C8" stroke-width="1.5"/>
+  <text x="56" y="688" font-size="14" font-weight="600" fill="#2B2F36" data-box="why">为什么分两段</text>
+  <text x="56" y="712" font-size="13" fill="#5E4A80" data-box="why">上传可独立重试、可并行；chat 只是 JSON 引用，失败重发不会重复传字节。</text>
+  <text x="56" y="736" font-size="13" fill="#5E4A80" data-box="why">会话在第一次上传时就建立，引用天然有归属；发送时再校验一次归属与路径。</text>
+
+  <text x="40" y="784" font-size="13" fill="#5A6270">上传响应里的 kind/size 只是即时视图；真正进模型的 ContentRef 以受理时重新探测的结果为准。</text>
+</svg>
