@@ -88,9 +88,12 @@ public record EonProperties(
         }
     }
 
+    /**
+     * @param maxTokens 会话累计 token 预算，≤0 不限
+     */
     public record Budget(Long maxTokens) {
         public Budget {
-            maxTokens = maxTokens == null ? 2_000_000 : maxTokens;
+            maxTokens = maxTokens == null ? 0L : maxTokens;
         }
     }
 
