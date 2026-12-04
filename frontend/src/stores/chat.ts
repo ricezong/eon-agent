@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import * as agent from '@/api/agent'
+import { ApiError } from '@/api/http'
 import { connectSse, type SseConnection } from '@/api/sse'
 import type { AnswerItem, SessionDetail, SseFrame, TranscriptMessage } from '@/api/types'
 import { useIdentityStore } from './identity'
@@ -55,6 +56,7 @@ export const useChatStore = defineStore('chat', () => {
   let switching = false
   watch(() => state.value.running, (running) => {
     if (activeId && !switching) sessions.setRunning(activeId, running)
+    if (!running) flushSteers()
   })
 
   // 列表存在运行中会话时低频校正运行态（覆盖无连接会话跑完后的归位）。
@@ -136,6 +138,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function closeSession(id: string): void {
+    pendingSteers.value = []
     dropConn(id)
     if (activeId === id) {
       activeId = null
@@ -319,6 +322,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function openSession(id: string): Promise<void> {
+    pendingSteers.value = []
     const seq = ++openSeq
     switching = true
     activeId = id
@@ -368,6 +372,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function newChat(): void {
+    pendingSteers.value = []
     switching = true
     activeId = null
     resetForSession(state.value, internals)
@@ -407,6 +412,48 @@ export const useChatStore = defineStore('chat', () => {
       notifyFailure(cause)
       return false
     }
+  }
+
+  // 待插入的引导横栏：运行中输入并发送时生成，插入或删除后移除。
+  const pendingSteers = ref<{ id: string; text: string }[]>([])
+  let steerSeq = 0
+
+  function addSteer(text: string): void {
+    const value = text.trim()
+    if (!value || !state.value.running) return
+    steerSeq += 1
+    pendingSteers.value = [...pendingSteers.value, { id: `steer-${steerSeq}`, text: value }]
+  }
+
+  function removeSteer(id: string): void {
+    pendingSteers.value = pendingSteers.value.filter((row) => row.id !== id)
+  }
+
+  // 点插入：走 steer 接口；run 已结束时回退为普通消息发送。
+  async function insertSteer(id: string): Promise<void> {
+    const row = pendingSteers.value.find((item) => item.id === id)
+    const sid = sessions.currentId
+    if (!row || !sid) return
+    try {
+      await agent.steer(sid, row.text)
+      removeSteer(id)
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 409) {
+        removeSteer(id)
+        void send(row.text)
+      } else {
+        notifyFailure(cause)
+      }
+    }
+  }
+
+  // 运行结束：未插入的横栏合并成一条消息发出，避免输入丢失。
+  function flushSteers(): void {
+    const rows = pendingSteers.value
+    if (!rows.length) return
+    pendingSteers.value = []
+    if (!sessions.currentId) return
+    void send(rows.map((row) => row.text).join(String.fromCharCode(10)))
   }
 
   function handleAccepted(accepted: { session_id: string; title: string }, isNew: boolean): void {
@@ -510,7 +557,9 @@ export const useChatStore = defineStore('chat', () => {
     runCopyText: computed(() => runCopyText.value),
     compacting,
     contextPercent,
+    pendingSteers,
     openSession, newChat, loadEarlier, send, interrupt, answerQuestion, resolveApproval, compactContext,
+    addSteer, removeSteer, insertSteer,
     refreshContext, closeSession, closeAll, dispose,
   }
 })

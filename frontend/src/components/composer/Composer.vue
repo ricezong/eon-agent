@@ -119,8 +119,10 @@ function onPaste(event: ClipboardEvent): void {
 }
 
 const draftOver = computed(() => [...draft.value].length > PASTE_INLINE_CHARS)
-const canSend = computed(() => !chat.running && !chat.compacting && !sending.value && !quota.exhausted
+const canSend = computed(() => !chat.compacting && !sending.value && !quota.exhausted
   && (draft.value.trim().length > 0 || staged.value.length > 0))
+// 运行中空输入显示中断，输入内容后同一位置切换为发送。
+const showStop = computed(() => chat.running && draft.value.trim().length === 0)
 
 // 上区输入框：3 行起，随内容自动增高，8 行封顶后内部滚动。
 const LINE = 21
@@ -134,6 +136,14 @@ watch(draft, autosize)
 onMounted(autosize)
 onBeforeUnmount(clearStaged)
 
+// 回填横栏内容到输入框，便于修改后重新发送。
+function editSteer(row: { id: string; text: string }): void {
+  draft.value = row.text
+  chat.removeSteer(row.id)
+  autosize()
+  taRef.value?.focus()
+}
+
 async function submit(): Promise<void> {
   if (!identity.ready) {
     identity.openGate()
@@ -144,7 +154,10 @@ async function submit(): Promise<void> {
     return
   }
   if (chat.running) {
-    ui.showToast('当前任务仍在运行，请等待完成或点击停止', 'info')
+    // 运行中发送：生成待插入的引导横栏，不发起新 run。
+    chat.addSteer(draft.value)
+    draft.value = ''
+    autosize()
     return
   }
   if (sending.value) return
@@ -215,6 +228,20 @@ function onKey(event: KeyboardEvent): void {
           </button>
         </div>
       </div>
+      <div v-if="chat.pendingSteers.length" class="steer-rows">
+        <div v-for="row in chat.pendingSteers" :key="row.id" class="steer-row">
+          <span class="steer-text" :title="row.text">{{ row.text }}</span>
+          <button class="steer-act" type="button" title="插入会话" @click="chat.insertSteer(row.id)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13.5V3M4 7l4-4 4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="steer-act" type="button" title="修改" @click="editSteer(row)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.5 2.5 13.5 4.5 5.5 12.5 3 13 3.5 10.5 11.5 2.5Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="steer-act" type="button" title="删除" @click="chat.removeSteer(row.id)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 9h5.8l.6-9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
       <textarea
         ref="taRef"
         v-model="draft"
@@ -234,11 +261,11 @@ function onKey(event: KeyboardEvent): void {
         <input ref="fileRef" type="file" multiple class="file-input" @change="onPick" />
         <span class="spacer"></span>
         <ContextMeter v-if="chat.context" />
-        <button v-if="chat.running" class="icon-btn stop" type="button" title="中断" @click="chat.interrupt()">
+        <button v-if="showStop" class="icon-btn stop" type="button" title="中断" @click="chat.interrupt()">
           <Icon name="stop" :size="15" />
         </button>
         <button v-else class="send" type="button" :class="{ busy: sending }" :disabled="!canSend"
-          :title="sending ? '正在上传附件…' : '发送'" @click="submit">
+          :title="sending ? '正在上传附件…' : chat.running ? '插入引导' : '发送'" @click="submit">
           <Icon :name="sending ? 'loader' : 'send'" :size="15" />
         </button>
       </div>
@@ -273,6 +300,12 @@ function onKey(event: KeyboardEvent): void {
   font-size: 12px;
 }
 .staged-item.image { padding: 4px; }
+.steer-rows { display: flex; flex-direction: column; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.steer-row { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--border); }
+.steer-row:last-child { border-bottom: none; }
+.steer-text { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+.steer-act { flex: none; background: none; border: none; color: var(--muted); cursor: pointer; padding: 0; display: inline-flex; }
+.steer-act:hover { color: var(--fg); }
 .staged-item.failed { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
 .staged-item img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
 .staged-item :deep(svg) { flex: 0 0 auto; color: var(--accent); }

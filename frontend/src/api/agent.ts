@@ -46,6 +46,13 @@ export function deleteSession(id: string): Promise<void> {
   return request(`/api/v1/sessions/${id}`, { method: 'DELETE' })
 }
 
+export function steer(id: string, message: string): Promise<{ accepted: boolean }> {
+  return request(`/api/v1/sessions/${id}/steer`, {
+    method: 'POST',
+    body: JSON.stringify({ message }),
+  })
+}
+
 export function interrupt(id: string): Promise<void> {
   return request(`/api/v1/sessions/${id}/interrupt`, { method: 'POST' })
 }
