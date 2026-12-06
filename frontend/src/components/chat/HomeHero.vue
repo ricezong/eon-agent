@@ -23,7 +23,7 @@ onMounted(async () => {
 
 <template>
   <div class="home">
-    <LogoMark class="home-logo" />
+    <LogoMark class="home-logo" animated />
     <h1 class="home-title">不止于检索</h1>
     <p class="home-sub muted">Eon Agent · 找资源、读资料、写报告</p>
     <p class="home-stats muted">{{ sessions.list.length }} 个会话 · {{ memoryCount }} 条记忆</p>
